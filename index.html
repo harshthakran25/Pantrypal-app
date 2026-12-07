@@ -527,7 +527,7 @@
 <script>
     let html5QrCode = null;
     let isScanning = false;
-    let rearCameras = [];
+    let allVideoDevices = [];
     let currentCameraIndex = 0;
     let zoomLevels = [1, 2, 3];
     let currentZoomIdx = 1; // Default 2.0x for small barcodes
@@ -551,28 +551,23 @@
         if (tabName === "restock") renderRestockList();
     }
 
-    // --- CAMERA & BARCODE SCANNER (Rear Main Lens + Zoom + Autofocus) ---
-    async function detectRearCameras() {
+    // --- CAMERA & BARCODE SCANNER (True Multi-Lens Switcher + Zoom) ---
+    async function refreshCameraDevices() {
         try {
-            const devices = await Html5Qrcode.getCameras();
-            // Strictly exclude front/selfie cameras
-            const rearOnly = devices.filter(d => {
-                const l = (d.label || "").toLowerCase();
-                return !/front|user|selfie|facetime/.test(l);
-            });
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const videoInputs = devices.filter(d => d.kind === "videoinput");
+            // Keep rear cameras if labels exist; otherwise keep all videoinputs so none are hidden
+            const nonFront = videoInputs.filter(d => !/front|user|selfie/i.test(d.label || ""));
+            allVideoDevices = nonFront.length ? nonFront : videoInputs;
 
-            // Sort so standard/main rear camera (camera 0) comes first, ultrawide/macro last
-            rearCameras = [...rearOnly].sort((a, b) => {
-                const score = (label) => {
-                    const l = (label || "").toLowerCase();
-                    if (/ultra|wide|0\.5|0\.6|macro|depth|tele/.test(l)) return 2;
-                    if (/camera2?\s*0|main|primary|1x|back|rear/.test(l)) return 0;
-                    return 1;
-                };
-                return score(a.label) - score(b.label);
-            });
+            const switchBtn = document.getElementById("switchLensBtn");
+            if (switchBtn) {
+                switchBtn.textContent = allVideoDevices.length > 1
+                    ? `🔄 Lens (${currentCameraIndex + 1}/${allVideoDevices.length})`
+                    : `🔄 Lens (1/1)`;
+            }
         } catch (e) {
-            rearCameras = [];
+            allVideoDevices = [];
         }
     }
 
@@ -599,12 +594,12 @@
         } catch (e) {
             const videoEl = document.querySelector("#reader video");
             if (videoEl) {
-                videoEl.style.transform = `scale(${zoomFactor > 1 ? 1.35 : 1})`;
+                videoEl.style.transform = `scale(${zoomFactor > 1 ? 1.4 : 1})`;
             }
         }
     }
 
-    async function startScannerWithCamera(cameraTarget) {
+    async function startScannerWithCamera(cameraTarget, isExplicitDeviceId = false) {
         const readerDiv = document.getElementById("reader");
         const btn = document.getElementById("scanToggleBtn");
         const ctrls = document.getElementById("cameraControls");
@@ -628,6 +623,11 @@
             verbose: false
         });
 
+        // Do NOT set facingMode inside videoConstraints when switching by deviceId
+        const videoConstraints = isExplicitDeviceId
+            ? { deviceId: cameraTarget.deviceId, width: { ideal: 1920 }, height: { ideal: 1080 } }
+            : { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } };
+
         const config = {
             fps: 15,
             qrbox: (viewfinderWidth, viewfinderHeight) => {
@@ -635,12 +635,7 @@
                 const height = Math.min(Math.floor(viewfinderHeight * 0.45), 140);
                 return { width, height };
             },
-            videoConstraints: {
-                facingMode: { exact: "environment" },
-                width: { ideal: 1920 },
-                height: { ideal: 1080 },
-                focusMode: "continuous"
-            }
+            videoConstraints
         };
 
         await html5QrCode.start(
@@ -653,14 +648,14 @@
             () => {}
         );
 
-        // Populate rear lenses after permission is active, and apply 2x zoom
-        if (!rearCameras.length) await detectRearCameras();
-        setTimeout(() => applyZoomAndFocus(zoomLevels[currentZoomIdx]), 400);
+        await refreshCameraDevices();
+        setTimeout(() => applyZoomAndFocus(zoomLevels[currentZoomIdx]), 450);
     }
 
     async function stopScanner() {
         if (html5QrCode && isScanning) {
             try { await html5QrCode.stop(); } catch (e) {}
+            try { await html5QrCode.clear(); } catch (e) {}
         }
         document.getElementById("reader").style.display = "none";
         document.getElementById("cameraControls").style.display = "none";
@@ -675,29 +670,29 @@
             return;
         }
         try {
-            // Force rear camera first (never front camera)
-            await startScannerWithCamera({ facingMode: { exact: "environment" } });
-        } catch (err) {
-            try {
-                await startScannerWithCamera({ facingMode: "environment" });
-            } catch (e2) {
-                showToast("Camera permission needed to scan barcodes. You can also type the item below!");
-                await stopScanner();
+            if (allVideoDevices.length > 0 && allVideoDevices[currentCameraIndex]) {
+                await startScannerWithCamera({ deviceId: { exact: allVideoDevices[currentCameraIndex].deviceId } }, true);
+            } else {
+                await startScannerWithCamera({ facingMode: "environment" }, false);
             }
+        } catch (err) {
+            showToast("Camera permission needed to scan barcodes. You can also type the item below!");
+            await stopScanner();
         }
     }
 
     async function switchCameraLens() {
-        if (!rearCameras.length) await detectRearCameras();
-        if (rearCameras.length <= 1) {
-            showToast("Only one rear lens exposed — use Zoom 2× or 3× for small packets.");
+        await refreshCameraDevices();
+        if (allVideoDevices.length <= 1) {
+            showToast("Android WebView only exposed 1 rear lens — try Zoom 2× or 3× for small packets.");
             return;
         }
-        currentCameraIndex = (currentCameraIndex + 1) % rearCameras.length;
-        const nextCam = rearCameras[currentCameraIndex];
+        currentCameraIndex = (currentCameraIndex + 1) % allVideoDevices.length;
+        const nextDevice = allVideoDevices[currentCameraIndex];
         await stopScanner();
-        showToast(`Switched to rear lens ${currentCameraIndex + 1} of ${rearCameras.length}`);
-        await startScannerWithCamera({ deviceId: { exact: nextCam.id } });
+        const labelText = nextDevice.label ? ` (${nextDevice.label})` : "";
+        showToast(`Lens ${currentCameraIndex + 1}/${allVideoDevices.length}${labelText}`);
+        await startScannerWithCamera({ deviceId: { exact: nextDevice.deviceId } }, true);
     }
 
     async function cycleCameraZoom() {
