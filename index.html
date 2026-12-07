@@ -64,6 +64,42 @@
             font-size: 0.95rem;
         }
 
+        /* Urgent Daily Expiry Alert Banner */
+        .expiry-banner {
+            display: none;
+            background: linear-gradient(135deg, #FEE2E2, #FECACA);
+            border: 2px solid var(--coral-urgent);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 6px 18px rgba(220, 38, 38, 0.14);
+        }
+
+        .expiry-banner h3 {
+            color: var(--coral-urgent);
+            font-size: 1.05rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .expiry-banner p {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .btn-small-urgent {
+            background: var(--coral-urgent);
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
         /* Sunday Alert Banner */
         .sunday-banner {
             display: none;
@@ -95,9 +131,10 @@
             margin-bottom: 12px;
         }
 
-        .sunday-actions {
+        .banner-actions {
             display: flex;
             gap: 8px;
+            flex-wrap: wrap;
         }
 
         .btn-small-primary {
@@ -382,9 +419,7 @@
             cursor: pointer;
         }
 
-        .preset-btn:active {
-            background: var(--apricot-soft);
-        }
+        .preset-btn:active { background: var(--apricot-soft); }
 
         .btn-save {
             width: 100%;
@@ -538,6 +573,25 @@
             flex-wrap: wrap;
         }
 
+        .backup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-backup {
+            background: #FFF7EB;
+            color: var(--terracotta);
+            border: 2px solid #F2D3B8;
+            padding: 12px;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            text-align: center;
+        }
+
         .recipe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .recipe-card {
             background: #FFFBF5;
@@ -614,13 +668,23 @@
 <div class="container">
     <div id="toast" class="toast"></div>
 
+    <!-- Daily Expiring-Today / Urgent Alert Banner -->
+    <div id="expiryAlertBanner" class="expiry-banner">
+        <h3 id="expiryBannerTitle">⏰ Daily Freshness Check</h3>
+        <p id="expiryBannerText">Items need to be used today!</p>
+        <div class="banner-actions">
+            <button type="button" class="btn-small-urgent" onclick="jumpToExpiringItems()">See Items & Recipes</button>
+            <button type="button" class="btn-small-ghost" onclick="dismissExpiryBanner()">Got It</button>
+        </div>
+    </div>
+
     <!-- Sunday Weekly Restock Reminder Banner -->
     <div id="sundayBanner" class="sunday-banner">
         <div class="sunday-banner-header">
             <h3>🗓️ Sunday Restock Reminder</h3>
         </div>
         <p id="sundayBannerText">You have items that ran out this week. Review your Restock List before grocery shopping!</p>
-        <div class="sunday-actions">
+        <div class="banner-actions">
             <button type="button" class="btn-small-primary" onclick="switchTab('restock')">Open Restock List</button>
             <button type="button" class="btn-small-ghost" onclick="dismissSundayBanner()">Dismiss for Today</button>
         </div>
@@ -717,7 +781,7 @@
         </div>
 
         <!-- Step 3: Inventory with Zone Filter -->
-        <div class="card">
+        <div class="card" id="inventoryCard">
             <div class="card-title">
                 <span>🧺 In Your Kitchen (<span id="itemCount">0</span>)</span>
             </div>
@@ -733,7 +797,7 @@
         </div>
     </div>
 
-    <!-- TAB 2: USED / EMPTIED RESTOCK LIST -->
+    <!-- TAB 2: USED / EMPTIED RESTOCK LIST & BACKUP -->
     <div id="tab-restock" style="display:none;">
         <div class="card">
             <div class="card-title">
@@ -756,6 +820,19 @@
             </form>
 
             <div id="restockList"></div>
+        </div>
+
+        <!-- Backup & Restore Data Card -->
+        <div class="card">
+            <div class="card-title">💾 Backup & Restore Kitchen Data</div>
+            <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
+                Your groceries, restock items, and saved barcodes are stored privately on this phone. Save a JSON backup before switching phones or clearing app data.
+            </p>
+            <div class="backup-grid">
+                <button type="button" class="btn-backup" onclick="exportBackupJSON()">⬇️ Export Backup (.json)</button>
+                <button type="button" class="btn-backup" onclick="document.getElementById('importFileInput').click()">⬆️ Restore Backup (.json)</button>
+            </div>
+            <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)">
         </div>
     </div>
 </div>
@@ -807,6 +884,51 @@
         document.getElementById("nav-kitchen").classList.toggle("active", tabName === "kitchen");
         document.getElementById("nav-restock").classList.toggle("active", tabName === "restock");
         if (tabName === "restock") renderRestockList();
+    }
+
+    // --- DAILY EXPIRY-TODAY ALERT BANNER ---
+    function checkDailyExpiryAlert() {
+        const dismissedKey = "pantrypal_expiry_dismissed_" + todayISO;
+        const banner = document.getElementById("expiryAlertBanner");
+        if (localStorage.getItem(dismissedKey)) {
+            banner.style.display = "none";
+            return;
+        }
+
+        const items = getItems();
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const urgentItems = items.filter(item => {
+            const exp = new Date(item.expiryDate + "T00:00:00");
+            const daysLeft = Math.round((exp - today) / (1000 * 60 * 60 * 24));
+            return daysLeft <= 0; // Expires today or already expired
+        });
+
+        if (!urgentItems.length) {
+            banner.style.display = "none";
+            return;
+        }
+
+        const names = urgentItems.slice(0, 3).map(i => `${i.name} (${i.zone})`).join(", ");
+        const extra = urgentItems.length > 3 ? ` +${urgentItems.length - 3} more` : "";
+        document.getElementById("expiryBannerTitle").textContent = `⏰ ${urgentItems.length} Item${urgentItems.length > 1 ? "s" : ""} Need Attention Today`;
+        document.getElementById("expiryBannerText").textContent = `Use or check: ${names}${extra}.`;
+        banner.style.display = "block";
+    }
+
+    function dismissExpiryBanner() {
+        document.getElementById("expiryAlertBanner").style.display = "none";
+        localStorage.setItem("pantrypal_expiry_dismissed_" + todayISO, "1");
+    }
+
+    function jumpToExpiringItems() {
+        switchTab("kitchen");
+        setZoneFilter("All");
+        clearSearch();
+        const recipeSec = document.getElementById("recipeSection");
+        const targetEl = recipeSec.style.display !== "none" ? recipeSec : document.getElementById("inventoryCard");
+        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     // --- OFFLINE BARCODE CACHE HELPERS ---
@@ -1027,7 +1149,6 @@
         const cleanCode = String(barcode).trim();
         const cache = getBarcodeCache();
 
-        // 1. Instant offline recall if scanned/saved previously
         if (cache[cleanCode]) {
             const saved = cache[cleanCode];
             document.getElementById("itemName").value = saved.name;
@@ -1038,7 +1159,6 @@
             return;
         }
 
-        // 2. Otherwise check Open Food Facts online
         showToast("Looking up barcode " + cleanCode + "...");
         try {
             const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${cleanCode}.json`);
@@ -1112,7 +1232,6 @@
 
         if (!name || !expiryDate) return;
 
-        // If a barcode was just scanned, save/update the name + zone in local barcode memory
         let learnedMsg = "";
         if (pendingBarcode) {
             saveBarcodeToCache(pendingBarcode, name, category, zone);
@@ -1124,7 +1243,6 @@
         items.push({ id: Date.now(), name, category, expiryDate, qty, zone });
         saveItems(items);
 
-        // Remove from restock list automatically if restocked
         const restock = getRestockItems().filter(r => r.name.toLowerCase() !== name.toLowerCase());
         saveRestockItems(restock);
 
@@ -1135,6 +1253,7 @@
 
         showToast(`Added ${qty}× '${name}' to ${zone}${learnedMsg}`);
         handleSearch();
+        checkDailyExpiryAlert();
     }
 
     function changeItemQty(id, delta) {
@@ -1158,6 +1277,7 @@
         const currentQuery = document.getElementById("searchInput").value.trim();
         if (currentQuery) handleSearch();
         else renderApp("");
+        checkDailyExpiryAlert();
     }
 
     function markAllUsed(id) {
@@ -1173,6 +1293,7 @@
         const currentQuery = document.getElementById("searchInput").value.trim();
         if (currentQuery) handleSearch();
         else renderApp("");
+        checkDailyExpiryAlert();
     }
 
     // --- SEARCH ("Do I have it or not?") ---
@@ -1254,16 +1375,13 @@
                     text: shareText
                 });
                 return;
-            } catch (e) {
-                // User cancelled or WebView blocked share sheet — fall through to clipboard
-            }
+            } catch (e) {}
         }
 
         try {
             await navigator.clipboard.writeText(shareText);
             showToast("Restock List copied to clipboard — ready to paste in WhatsApp!");
         } catch (err) {
-            // Legacy textarea fallback for older Android WebViews
             const ta = document.createElement("textarea");
             ta.value = shareText;
             document.body.appendChild(ta);
@@ -1272,6 +1390,76 @@
             document.body.removeChild(ta);
             showToast("Restock List copied — paste it into WhatsApp or Notes!");
         }
+    }
+
+    // --- JSON BACKUP & RESTORE ---
+    function exportBackupJSON() {
+        const payload = {
+            app: "PantryPal",
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            items: getItems(),
+            restockList: getRestockItems(),
+            barcodeCache: getBarcodeCache()
+        };
+
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const fileName = `pantrypal-backup-${todayISO}.json`;
+
+        try {
+            const blob = new Blob([jsonStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(`Exported backup (${payload.items.length} kitchen items, ${payload.restockList.length} restock)!`);
+        } catch (e) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(jsonStr);
+                showToast("Backup JSON copied to clipboard!");
+            }
+        }
+    }
+
+    function importBackupJSON(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const parsed = JSON.parse(e.target.result);
+                if (!parsed || (!Array.isArray(parsed.items) && !Array.isArray(parsed.restockList))) {
+                    showToast("Invalid PantryPal backup file.");
+                    return;
+                }
+
+                if (Array.isArray(parsed.items)) {
+                    saveItems(parsed.items);
+                }
+                if (Array.isArray(parsed.restockList)) {
+                    saveRestockItems(parsed.restockList);
+                }
+                if (parsed.barcodeCache && typeof parsed.barcodeCache === "object") {
+                    const mergedCache = { ...getBarcodeCache(), ...parsed.barcodeCache };
+                    localStorage.setItem("pantrypal_barcode_cache", JSON.stringify(mergedCache));
+                }
+
+                renderApp();
+                renderRestockList();
+                checkDailyExpiryAlert();
+                showToast(`Restored ${(parsed.items || []).length} kitchen items & ${(parsed.restockList || []).length} restock items!`);
+            } catch (err) {
+                showToast("Could not read backup file — please choose a valid .json file.");
+            } finally {
+                event.target.value = "";
+            }
+        };
+        reader.readAsText(file);
     }
 
     function updateRestockBadge() {
@@ -1480,6 +1668,7 @@
     // Initial load
     renderApp();
     renderRestockList();
+    checkDailyExpiryAlert();
     triggerSundayAlert(false);
 </script>
 </body>
