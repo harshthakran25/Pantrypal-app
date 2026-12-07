@@ -142,9 +142,7 @@
         }
 
         /* Search Box ("Do I have this?") */
-        .search-wrap {
-            position: relative;
-        }
+        .search-wrap { position: relative; }
 
         .search-input {
             width: 100%;
@@ -157,9 +155,7 @@
             outline: none;
         }
 
-        .search-input:focus {
-            border-color: var(--terracotta);
-        }
+        .search-input:focus { border-color: var(--terracotta); }
 
         .clear-search {
             position: absolute;
@@ -264,15 +260,103 @@
         .form-group { margin-bottom: 14px; }
         label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; }
 
-        input[type="text"], input[type="date"] {
+        input[type="text"], input[type="date"], input[type="number"] {
             width: 100%;
-            padding: 14px;
+            padding: 13px 14px;
             border: 2px solid #F2DFCE;
             border-radius: 14px;
             font-size: 1rem;
             background-color: #FFFDFB;
             color: var(--text-dark);
             outline: none;
+        }
+
+        input:focus { border-color: var(--terracotta); }
+
+        /* Form Row for Quantity + Zone */
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 115px 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .qty-input-box {
+            display: flex;
+            align-items: center;
+            border: 2px solid #F2DFCE;
+            border-radius: 14px;
+            background: #FFFDFB;
+            overflow: hidden;
+            height: 48px;
+        }
+
+        .qty-step-btn {
+            width: 34px;
+            height: 100%;
+            border: none;
+            background: var(--apricot-soft);
+            color: var(--terracotta);
+            font-weight: 800;
+            font-size: 1.15rem;
+            cursor: pointer;
+        }
+
+        .qty-input-box input {
+            border: none;
+            text-align: center;
+            font-weight: 800;
+            padding: 0;
+            width: 100%;
+            background: transparent;
+        }
+
+        /* Storage Zone Selector Pills */
+        .zone-selector {
+            display: flex;
+            gap: 6px;
+        }
+
+        .zone-pill-btn {
+            flex: 1;
+            height: 48px;
+            border: 2px solid #F2DFCE;
+            background: #FFFDFB;
+            color: var(--text-muted);
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .zone-pill-btn.selected {
+            border-color: var(--terracotta);
+            background: var(--apricot-soft);
+            color: var(--terracotta);
+        }
+
+        /* Quick Expiry Preset Buttons */
+        .expiry-presets {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .preset-btn {
+            flex: 1;
+            background: #FFF7EB;
+            border: 1px solid #F2D3B8;
+            color: var(--terracotta);
+            padding: 7px 6px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .preset-btn:active {
+            background: var(--apricot-soft);
         }
 
         .btn-save {
@@ -287,6 +371,33 @@
             cursor: pointer;
         }
 
+        /* Inventory Zone Filter Bar */
+        .zone-filter-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+
+        .filter-chip {
+            background: #FFF7EB;
+            border: 1px solid #F2DFCE;
+            color: var(--text-muted);
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 0.82rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .filter-chip.active {
+            background: var(--terracotta);
+            border-color: var(--terracotta);
+            color: white;
+        }
+
         .item-row {
             display: flex;
             justify-content: space-between;
@@ -299,32 +410,86 @@
             gap: 10px;
         }
 
-        .item-info h3 { font-size: 1.05rem; font-weight: 800; }
-        .item-info p { font-size: 0.84rem; color: var(--text-muted); margin-top: 2px; }
+        .item-info { flex: 1; min-width: 0; }
+        .item-info h3 { font-size: 1.03rem; font-weight: 800; word-break: break-word; }
+        .item-info p { font-size: 0.83rem; color: var(--text-muted); margin-top: 2px; }
+
+        .meta-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+            align-items: center;
+        }
 
         .badge {
             display: inline-block;
-            padding: 4px 10px;
+            padding: 3px 9px;
             border-radius: 20px;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 800;
-            margin-top: 6px;
         }
 
         .badge.fresh { background: var(--sage-bg); color: var(--sage-fresh); }
         .badge.soon { background: var(--amber-bg); color: var(--amber-soon); }
         .badge.urgent { background: var(--coral-bg); color: var(--coral-urgent); }
 
-        .btn-done {
-            background-color: #FFF1DF;
-            color: var(--terracotta);
-            border: none;
-            padding: 10px 14px;
-            border-radius: 12px;
+        .zone-tag {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-size: 0.76rem;
             font-weight: 800;
-            font-size: 0.85rem;
+            background: #F3ECE4;
+            color: var(--text-dark);
+        }
+
+        /* Item Card Quantity Stepper & Actions */
+        .item-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+        }
+
+        .qty-stepper {
+            display: inline-flex;
+            align-items: center;
+            background: #FFF1DF;
+            border: 1px solid #F2D3B8;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .qty-mini-btn {
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: transparent;
+            color: var(--terracotta);
+            font-weight: 800;
+            font-size: 1.05rem;
             cursor: pointer;
-            white-space: nowrap;
+        }
+
+        .qty-mini-btn:active { background: #FDE2C4; }
+
+        .qty-val {
+            min-width: 26px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        .btn-done-link {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-decoration: underline;
+            cursor: pointer;
         }
 
         .btn-bought {
@@ -462,14 +627,45 @@
 
             <form id="addForm" onsubmit="saveGroceryItem(event)">
                 <input type="hidden" id="itemCategory" value="">
+                <input type="hidden" id="itemZone" value="Fridge">
+
                 <div class="form-group">
                     <label for="itemName">What is the food item?</label>
                     <input type="text" id="itemName" placeholder="e.g., Amul Milk, Tomatoes, Bread" required>
                 </div>
+
+                <!-- Quantity & Storage Zone Row -->
+                <div class="form-row-2">
+                    <div>
+                        <label for="itemQty">Quantity</label>
+                        <div class="qty-input-box">
+                            <button type="button" class="qty-step-btn" onclick="adjustFormQty(-1)">−</button>
+                            <input type="number" id="itemQty" value="1" min="1" max="99" required>
+                            <button type="button" class="qty-step-btn" onclick="adjustFormQty(1)">+</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label>Storage Zone</label>
+                        <div class="zone-selector" id="formZoneSelector">
+                            <button type="button" class="zone-pill-btn selected" data-zone="Fridge" onclick="selectFormZone('Fridge')">🧊 Fridge</button>
+                            <button type="button" class="zone-pill-btn" data-zone="Freezer" onclick="selectFormZone('Freezer')">❄️ Freezer</button>
+                            <button type="button" class="zone-pill-btn" data-zone="Pantry" onclick="selectFormZone('Pantry')">🧺 Pantry</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expiry Date + Quick Preset Chips -->
                 <div class="form-group">
                     <label for="expiryDate">Best Before / Expiry Date</label>
                     <input type="date" id="expiryDate" required>
+                    <div class="expiry-presets">
+                        <button type="button" class="preset-btn" onclick="setExpiryPreset(3)">+3 Days</button>
+                        <button type="button" class="preset-btn" onclick="setExpiryPreset(7)">+7 Days</button>
+                        <button type="button" class="preset-btn" onclick="setExpiryPreset(30)">+30 Days</button>
+                        <button type="button" class="preset-btn" onclick="setExpiryPreset(180)">+6 Months</button>
+                    </div>
                 </div>
+
                 <button type="submit" class="btn-save">✓ Save to My Kitchen</button>
             </form>
         </div>
@@ -480,11 +676,19 @@
             <div class="recipe-grid" id="recipeGrid"></div>
         </div>
 
-        <!-- Step 3: Inventory -->
+        <!-- Step 3: Inventory with Zone Filter -->
         <div class="card">
             <div class="card-title">
-                <span>🧺 In Your Fridge & Pantry (<span id="itemCount">0</span>)</span>
+                <span>🧺 In Your Kitchen (<span id="itemCount">0</span>)</span>
             </div>
+
+            <div class="zone-filter-bar" id="zoneFilterBar">
+                <button type="button" class="filter-chip active" data-filter="All" onclick="setZoneFilter('All')">All</button>
+                <button type="button" class="filter-chip" data-filter="Fridge" onclick="setZoneFilter('Fridge')">🧊 Fridge</button>
+                <button type="button" class="filter-chip" data-filter="Freezer" onclick="setZoneFilter('Freezer')">❄️ Freezer</button>
+                <button type="button" class="filter-chip" data-filter="Pantry" onclick="setZoneFilter('Pantry')">🧺 Pantry</button>
+            </div>
+
             <div id="pantryList"></div>
         </div>
     </div>
@@ -497,7 +701,7 @@
                 <button type="button" class="btn-small-ghost" onclick="triggerSundayAlert(true)">🔔 Test Sunday Alert</button>
             </div>
             <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.4;">
-                Items you mark as <strong>Used ✓</strong> automatically appear here. Every <strong>Sunday</strong>, PantryPal reminds you to restock them.
+                Items that reach <strong>0 quantity</strong> automatically appear here. Every <strong>Sunday</strong>, PantryPal reminds you to restock them.
             </p>
 
             <!-- Quick manual add to restock list -->
@@ -530,17 +734,25 @@
     let allVideoDevices = [];
     let currentCameraIndex = 0;
     let zoomLevels = [1, 2, 3];
-    let currentZoomIdx = 1; // Default 2.0x for small barcodes
+    let currentZoomIdx = 1;
+    let activeZoneFilter = "All";
 
-    // Set minimum date picker to today
-    const todayISO = new Date().toISOString().split("T")[0];
+    // Set minimum date picker to today (local date safe)
+    function formatLocalISO(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+    }
+
+    const todayISO = formatLocalISO(new Date());
     document.getElementById("expiryDate").setAttribute("min", todayISO);
 
     function showToast(msg) {
         const toast = document.getElementById("toast");
         toast.textContent = msg;
         toast.style.display = "block";
-        setTimeout(() => { toast.style.display = "none"; }, 4500);
+        setTimeout(() => { toast.style.display = "none"; }, 4200);
     }
 
     function switchTab(tabName) {
@@ -551,12 +763,46 @@
         if (tabName === "restock") renderRestockList();
     }
 
-    // --- CAMERA & BARCODE SCANNER (True Multi-Lens Switcher + Zoom) ---
+    // --- FORM HELPERS (Quantity, Zone, Quick Expiry Presets) ---
+    function adjustFormQty(delta) {
+        const input = document.getElementById("itemQty");
+        const current = parseInt(input.value, 10) || 1;
+        input.value = Math.max(1, Math.min(99, current + delta));
+    }
+
+    function selectFormZone(zone) {
+        document.getElementById("itemZone").value = zone;
+        document.querySelectorAll("#formZoneSelector .zone-pill-btn").forEach(btn => {
+            btn.classList.toggle("selected", btn.dataset.zone === zone);
+        });
+    }
+
+    function setExpiryPreset(daysToAdd) {
+        const target = new Date();
+        target.setDate(target.getDate() + daysToAdd);
+        document.getElementById("expiryDate").value = formatLocalISO(target);
+    }
+
+    function setZoneFilter(zone) {
+        activeZoneFilter = zone;
+        document.querySelectorAll("#zoneFilterBar .filter-chip").forEach(chip => {
+            chip.classList.toggle("active", chip.dataset.filter === zone);
+        });
+        const currentQuery = document.getElementById("searchInput").value.trim();
+        renderApp(currentQuery);
+    }
+
+    function getZoneIcon(zone) {
+        if (zone === "Fridge") return "🧊";
+        if (zone === "Freezer") return "❄️";
+        return "🧺";
+    }
+
+    // --- CAMERA & BARCODE SCANNER (Multi-Lens Switcher + Zoom) ---
     async function refreshCameraDevices() {
         try {
             const devices = await navigator.mediaDevices.enumerateDevices();
             const videoInputs = devices.filter(d => d.kind === "videoinput");
-            // Keep rear cameras if labels exist; otherwise keep all videoinputs so none are hidden
             const nonFront = videoInputs.filter(d => !/front|user|selfie/i.test(d.label || ""));
             allVideoDevices = nonFront.length ? nonFront : videoInputs;
 
@@ -623,7 +869,6 @@
             verbose: false
         });
 
-        // Do NOT set facingMode inside videoConstraints when switching by deviceId
         const videoConstraints = isExplicitDeviceId
             ? { deviceId: cameraTarget.deviceId, width: { ideal: 1920 }, height: { ideal: 1080 } }
             : { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } };
@@ -684,7 +929,7 @@
     async function switchCameraLens() {
         await refreshCameraDevices();
         if (allVideoDevices.length <= 1) {
-            showToast("Android WebView only exposed 1 rear lens — try Zoom 2× or 3× for small packets.");
+            showToast("Only 1 rear lens exposed — use Zoom 2× or 3× for small packets.");
             return;
         }
         currentCameraIndex = (currentCameraIndex + 1) % allVideoDevices.length;
@@ -713,7 +958,7 @@
                 const keyword = tags.length ? tags[tags.length - 1].split(":").pop().replace(/-/g, " ") : name.split(" ")[0];
                 document.getElementById("itemName").value = name;
                 document.getElementById("itemCategory").value = keyword;
-                showToast(`Found: ${name}! Pick its expiry date below.`);
+                showToast(`Found: ${name}! Choose storage zone & expiry date below.`);
             } else {
                 showToast(`Barcode ${barcode} is new! Type its name below to save.`);
             }
@@ -722,9 +967,18 @@
         }
     }
 
-    // --- STORAGE HELPERS ---
+    // --- STORAGE & QUANTITY MANAGEMENT ---
     function getItems() {
-        return JSON.parse(localStorage.getItem("pantrypal_items") || "[]");
+        return JSON.parse(localStorage.getItem("pantrypal_items") || "[]").map(item => ({
+            ...item,
+            qty: typeof item.qty === "number" && item.qty > 0 ? item.qty : 1,
+            zone: item.zone || "Pantry"
+        }));
+    }
+
+    function saveItems(items) {
+        items.sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
+        localStorage.setItem("pantrypal_items", JSON.stringify(items));
     }
 
     function getRestockItems() {
@@ -756,34 +1010,64 @@
         const name = document.getElementById("itemName").value.trim();
         const expiryDate = document.getElementById("expiryDate").value;
         const category = document.getElementById("itemCategory").value.trim() || name;
+        const qty = Math.max(1, parseInt(document.getElementById("itemQty").value, 10) || 1);
+        const zone = document.getElementById("itemZone").value || "Fridge";
 
         if (!name || !expiryDate) return;
 
         const items = getItems();
-        items.push({ id: Date.now(), name, category, expiryDate });
-        items.sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
-        localStorage.setItem("pantrypal_items", JSON.stringify(items));
+        items.push({ id: Date.now(), name, category, expiryDate, qty, zone });
+        saveItems(items);
 
-        // Remove from restock list automatically if user just bought & added it back
+        // Remove from restock list automatically if restocked
         const restock = getRestockItems().filter(r => r.name.toLowerCase() !== name.toLowerCase());
         saveRestockItems(restock);
 
         document.getElementById("addForm").reset();
         document.getElementById("itemCategory").value = "";
-        showToast(`Added '${name}' to your kitchen list!`);
-        renderApp();
+        document.getElementById("itemQty").value = "1";
+        selectFormZone(zone);
+
+        showToast(`Added ${qty}× '${name}' to ${zone}!`);
+        handleSearch();
     }
 
-    function deleteItem(id) {
+    function changeItemQty(id, delta) {
+        const items = getItems();
+        const idx = items.findIndex(item => item.id === id);
+        if (idx === -1) return;
+
+        const target = items[idx];
+        const newQty = (target.qty || 1) + delta;
+
+        if (newQty <= 0) {
+            addToRestockList(target.name);
+            items.splice(idx, 1);
+            saveItems(items);
+            showToast(`'${target.name}' reached 0 — moved to Restock List!`);
+        } else {
+            target.qty = newQty;
+            saveItems(items);
+        }
+
+        const currentQuery = document.getElementById("searchInput").value.trim();
+        if (currentQuery) handleSearch();
+        else renderApp("");
+    }
+
+    function markAllUsed(id) {
         const allItems = getItems();
         const target = allItems.find(item => item.id === id);
         if (target) {
             addToRestockList(target.name);
         }
         const remaining = allItems.filter(item => item.id !== id);
-        localStorage.setItem("pantrypal_items", JSON.stringify(remaining));
+        saveItems(remaining);
         showToast(`Marked '${target ? target.name : "item"}' as used & added to Restock List!`);
-        renderApp();
+
+        const currentQuery = document.getElementById("searchInput").value.trim();
+        if (currentQuery) handleSearch();
+        else renderApp("");
     }
 
     // --- SEARCH ("Do I have it or not?") ---
@@ -809,8 +1093,8 @@
         statusBox.style.display = "block";
         if (matches.length > 0) {
             statusBox.className = "search-status found";
-            const summary = matches.map(m => `${m.name} (Exp: ${m.expiryDate})`).join(", ");
-            statusBox.innerHTML = `✅ Yes! You have ${matches.length} matching item${matches.length > 1 ? "s" : ""}: ${summary}`;
+            const summary = matches.map(m => `${m.qty}× ${m.name} (${m.zone}, Exp: ${m.expiryDate})`).join(" • ");
+            statusBox.innerHTML = `✅ Yes! In your kitchen: ${summary}`;
         } else {
             statusBox.className = "search-status missing";
             statusBox.innerHTML = `
@@ -867,7 +1151,7 @@
         const container = document.getElementById("restockList");
 
         if (!list.length) {
-            container.innerHTML = `<div class="empty-state">Your Restock List is empty!<br>When you tap <strong>Used ✓</strong> on any pantry item, it will appear here automatically.</div>`;
+            container.innerHTML = `<div class="empty-state">Your Restock List is empty!<br>When any item reaches <strong>0 quantity</strong>, it will appear here automatically.</div>`;
             return;
         }
 
@@ -907,7 +1191,6 @@
 
         banner.style.display = "block";
 
-        // Also trigger browser/WebView notification if permitted
         if ("Notification" in window) {
             if (Notification.permission === "granted" && restockList.length > 0) {
                 new Notification("PantryPal — Sunday Restock List", {
@@ -969,28 +1252,45 @@
 
     function renderApp(searchFilter = "") {
         const allItems = getItems();
+
+        // Filter by zone first, then search query
+        const zoneFiltered = activeZoneFilter === "All"
+            ? allItems
+            : allItems.filter(i => i.zone === activeZoneFilter);
+
         const items = searchFilter
-            ? allItems.filter(i =>
+            ? zoneFiltered.filter(i =>
                 i.name.toLowerCase().includes(searchFilter.toLowerCase()) ||
                 (i.category && i.category.toLowerCase().includes(searchFilter.toLowerCase()))
               )
-            : allItems;
+            : zoneFiltered;
 
         const listDiv = document.getElementById("pantryList");
         document.getElementById("itemCount").textContent = items.length;
         updateRestockBadge();
 
         if (!items.length) {
-            listDiv.innerHTML = searchFilter
-                ? `<div class="empty-state">No items matching "<strong>${searchFilter}</strong>" in your kitchen.</div>`
-                : `<div class="empty-state">Your kitchen list is empty!<br>Scan a barcode or add an item above to begin.</div>`;
-            if (!searchFilter) document.getElementById("recipeSection").style.display = "none";
+            if (searchFilter) {
+                listDiv.innerHTML = `<div class="empty-state">No items matching "<strong>${searchFilter}</strong>" in ${activeZoneFilter === "All" ? "your kitchen" : activeZoneFilter}.</div>`;
+            } else if (activeZoneFilter !== "All") {
+                listDiv.innerHTML = `<div class="empty-state">No items stored in <strong>${activeZoneFilter}</strong> yet.</div>`;
+            } else {
+                listDiv.innerHTML = `<div class="empty-state">Your kitchen list is empty!<br>Scan a barcode or add an item above to begin.</div>`;
+                document.getElementById("recipeSection").style.display = "none";
+            }
             return;
         }
 
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         const expiringSoon = [];
+
+        // Check expiring items across all zones for recipes
+        allItems.forEach(item => {
+            const exp = new Date(item.expiryDate + "T00:00:00");
+            const daysLeft = Math.round((exp - today) / (1000 * 60 * 60 * 24));
+            if (daysLeft >= 0 && daysLeft <= 3) expiringSoon.push(item);
+        });
 
         listDiv.innerHTML = items.map(item => {
             const exp = new Date(item.expiryDate + "T00:00:00");
@@ -1005,11 +1305,9 @@
             } else if (daysLeft === 0) {
                 status = "urgent";
                 badge = "Use Today!";
-                expiringSoon.push(item);
             } else if (daysLeft <= 3) {
                 status = "urgent";
                 badge = `${daysLeft} day${daysLeft > 1 ? "s" : ""} left`;
-                expiringSoon.push(item);
             } else if (daysLeft <= 7) {
                 status = "soon";
                 badge = `${daysLeft} days left`;
@@ -1020,9 +1318,19 @@
                     <div class="item-info">
                         <h3>${item.name}</h3>
                         <p>Expires: ${item.expiryDate}</p>
-                        <span class="badge ${status}">${badge}</span>
+                        <div class="meta-badges">
+                            <span class="badge ${status}">${badge}</span>
+                            <span class="zone-tag">${getZoneIcon(item.zone)} ${item.zone}</span>
+                        </div>
                     </div>
-                    <button class="btn-done" onclick="deleteItem(${item.id})">Used ✓</button>
+                    <div class="item-actions">
+                        <div class="qty-stepper">
+                            <button type="button" class="qty-mini-btn" onclick="changeItemQty(${item.id}, -1)" aria-label="Decrease quantity">−</button>
+                            <span class="qty-val">${item.qty}</span>
+                            <button type="button" class="qty-mini-btn" onclick="changeItemQty(${item.id}, 1)" aria-label="Increase quantity">+</button>
+                        </div>
+                        <button type="button" class="btn-done-link" onclick="markAllUsed(${item.id})">Used all</button>
+                    </div>
                 </div>`;
         }).join("");
 
