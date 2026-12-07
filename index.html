@@ -551,24 +551,26 @@
         if (tabName === "restock") renderRestockList();
     }
 
-    // --- CAMERA & BARCODE SCANNER (Main Lens + Zoom + Autofocus) ---
+    // --- CAMERA & BARCODE SCANNER (Rear Main Lens + Zoom + Autofocus) ---
     async function detectRearCameras() {
         try {
             const devices = await Html5Qrcode.getCameras();
-            const backCams = devices.filter(d => /back|rear|environment/i.test(d.label));
-            const pool = backCams.length ? backCams : devices;
+            // Strictly exclude front/selfie cameras
+            const rearOnly = devices.filter(d => {
+                const l = (d.label || "").toLowerCase();
+                return !/front|user|selfie|facetime/.test(l);
+            });
 
-            // Prioritize main/standard lens over ultrawide/macro lenses
-            const sorted = [...pool].sort((a, b) => {
+            // Sort so standard/main rear camera (camera 0) comes first, ultrawide/macro last
+            rearCameras = [...rearOnly].sort((a, b) => {
                 const score = (label) => {
                     const l = (label || "").toLowerCase();
                     if (/ultra|wide|0\.5|0\.6|macro|depth|tele/.test(l)) return 2;
-                    if (/camera\s*0|main|primary|1x/.test(l)) return 0;
+                    if (/camera2?\s*0|main|primary|1x|back|rear/.test(l)) return 0;
                     return 1;
                 };
                 return score(a.label) - score(b.label);
             });
-            rearCameras = sorted;
         } catch (e) {
             rearCameras = [];
         }
@@ -595,7 +597,6 @@
                 await track.applyConstraints({ advanced });
             }
         } catch (e) {
-            // Fallback CSS scale if hardware zoom is restricted on this device
             const videoEl = document.querySelector("#reader video");
             if (videoEl) {
                 videoEl.style.transform = `scale(${zoomFactor > 1 ? 1.35 : 1})`;
@@ -635,6 +636,7 @@
                 return { width, height };
             },
             videoConstraints: {
+                facingMode: { exact: "environment" },
                 width: { ideal: 1920 },
                 height: { ideal: 1080 },
                 focusMode: "continuous"
@@ -651,7 +653,8 @@
             () => {}
         );
 
-        // Apply default 2x zoom right after stream starts for small chocolate/soup packets
+        // Populate rear lenses after permission is active, and apply 2x zoom
+        if (!rearCameras.length) await detectRearCameras();
         setTimeout(() => applyZoomAndFocus(zoomLevels[currentZoomIdx]), 400);
     }
 
@@ -672,27 +675,28 @@
             return;
         }
         try {
-            if (!rearCameras.length) await detectRearCameras();
-            const target = rearCameras.length
-                ? { deviceId: { exact: rearCameras[currentCameraIndex].id } }
-                : { facingMode: "environment" };
-            await startScannerWithCamera(target);
+            // Force rear camera first (never front camera)
+            await startScannerWithCamera({ facingMode: { exact: "environment" } });
         } catch (err) {
-            showToast("Camera permission needed to scan barcodes. You can also type the item below!");
-            await stopScanner();
+            try {
+                await startScannerWithCamera({ facingMode: "environment" });
+            } catch (e2) {
+                showToast("Camera permission needed to scan barcodes. You can also type the item below!");
+                await stopScanner();
+            }
         }
     }
 
     async function switchCameraLens() {
         if (!rearCameras.length) await detectRearCameras();
         if (rearCameras.length <= 1) {
-            showToast("Only one rear camera detected — try tapping Zoom 2× or 3× for small packets.");
+            showToast("Only one rear lens exposed — use Zoom 2× or 3× for small packets.");
             return;
         }
         currentCameraIndex = (currentCameraIndex + 1) % rearCameras.length;
-        await stopScanner();
         const nextCam = rearCameras[currentCameraIndex];
-        showToast(`Switched to lens ${currentCameraIndex + 1} of ${rearCameras.length}`);
+        await stopScanner();
+        showToast(`Switched to rear lens ${currentCameraIndex + 1} of ${rearCameras.length}`);
         await startScannerWithCamera({ deviceId: { exact: nextCam.id } });
     }
 
