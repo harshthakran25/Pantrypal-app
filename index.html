@@ -111,6 +111,17 @@
             cursor: pointer;
         }
 
+        .btn-small-sage {
+            background: var(--sage-fresh);
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
         .btn-small-ghost {
             background: white;
             color: var(--text-muted);
@@ -139,6 +150,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         /* Search Box ("Do I have this?") */
@@ -247,6 +260,20 @@
             color: var(--text-muted);
             margin-top: 8px;
             text-align: center;
+        }
+
+        .barcode-badge {
+            display: none;
+            background: var(--sage-bg);
+            color: var(--sage-fresh);
+            border: 1px solid #BCE3DD;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            justify-content: space-between;
+            align-items: center;
         }
 
         .divider {
@@ -504,6 +531,13 @@
             white-space: nowrap;
         }
 
+        .restock-toolbar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
         .recipe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .recipe-card {
             background: #FFFBF5;
@@ -625,6 +659,12 @@
 
             <div class="divider">— OR ENTER DETAILS BELOW —</div>
 
+            <!-- Active Scanned Barcode Indicator (Auto-saves to offline memory on save) -->
+            <div id="scannedBarcodeBadge" class="barcode-badge">
+                <span id="scannedBarcodeText">Barcode: —</span>
+                <button type="button" class="btn-done-link" onclick="clearPendingBarcode()">Clear</button>
+            </div>
+
             <form id="addForm" onsubmit="saveGroceryItem(event)">
                 <input type="hidden" id="itemCategory" value="">
                 <input type="hidden" id="itemZone" value="Fridge">
@@ -698,8 +738,13 @@
         <div class="card">
             <div class="card-title">
                 <span>🛒 Emptied / Restock List (<span id="restockCount">0</span>)</span>
+            </div>
+
+            <div class="restock-toolbar">
+                <button type="button" class="btn-small-sage" onclick="shareRestockList()">📤 Share List (WhatsApp / Copy)</button>
                 <button type="button" class="btn-small-ghost" onclick="triggerSundayAlert(true)">🔔 Test Sunday Alert</button>
             </div>
+
             <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.4;">
                 Items that reach <strong>0 quantity</strong> automatically appear here. Every <strong>Sunday</strong>, PantryPal reminds you to restock them.
             </p>
@@ -736,6 +781,7 @@
     let zoomLevels = [1, 2, 3];
     let currentZoomIdx = 1;
     let activeZoneFilter = "All";
+    let pendingBarcode = "";
 
     // Set minimum date picker to today (local date safe)
     function formatLocalISO(dateObj) {
@@ -761,6 +807,35 @@
         document.getElementById("nav-kitchen").classList.toggle("active", tabName === "kitchen");
         document.getElementById("nav-restock").classList.toggle("active", tabName === "restock");
         if (tabName === "restock") renderRestockList();
+    }
+
+    // --- OFFLINE BARCODE CACHE HELPERS ---
+    function getBarcodeCache() {
+        return JSON.parse(localStorage.getItem("pantrypal_barcode_cache") || "{}");
+    }
+
+    function saveBarcodeToCache(barcode, name, category, zone) {
+        if (!barcode || !name) return;
+        const cache = getBarcodeCache();
+        cache[barcode] = {
+            name: name.trim(),
+            category: (category || name).trim(),
+            zone: zone || "Pantry"
+        };
+        localStorage.setItem("pantrypal_barcode_cache", JSON.stringify(cache));
+    }
+
+    function setPendingBarcode(code, labelText) {
+        pendingBarcode = code;
+        const badge = document.getElementById("scannedBarcodeBadge");
+        const text = document.getElementById("scannedBarcodeText");
+        text.textContent = labelText || `Barcode ${code} — will save offline when you tap Save`;
+        badge.style.display = "flex";
+    }
+
+    function clearPendingBarcode() {
+        pendingBarcode = "";
+        document.getElementById("scannedBarcodeBadge").style.display = "none";
     }
 
     // --- FORM HELPERS (Quantity, Zone, Quick Expiry Presets) ---
@@ -888,7 +963,7 @@
             config,
             async (barcodeText) => {
                 await stopScanner();
-                lookupOpenFoodFacts(barcodeText);
+                lookupProductByBarcode(barcodeText);
             },
             () => {}
         );
@@ -947,23 +1022,45 @@
         await applyZoomAndFocus(z);
     }
 
-    async function lookupOpenFoodFacts(barcode) {
-        showToast("Looking up barcode " + barcode + "...");
+    // --- BARCODE LOOKUP (Local Cache First -> Open Food Facts Fallback) ---
+    async function lookupProductByBarcode(barcode) {
+        const cleanCode = String(barcode).trim();
+        const cache = getBarcodeCache();
+
+        // 1. Instant offline recall if scanned/saved previously
+        if (cache[cleanCode]) {
+            const saved = cache[cleanCode];
+            document.getElementById("itemName").value = saved.name;
+            document.getElementById("itemCategory").value = saved.category || saved.name;
+            if (saved.zone) selectFormZone(saved.zone);
+            setPendingBarcode(cleanCode, `⚡ Saved Barcode (${cleanCode}) recalled offline`);
+            showToast(`Recalled '${saved.name}' from your offline barcode memory!`);
+            return;
+        }
+
+        // 2. Otherwise check Open Food Facts online
+        showToast("Looking up barcode " + cleanCode + "...");
         try {
-            const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${barcode}.json`);
+            const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${cleanCode}.json`);
             const data = await res.json();
             if (data.status === 1 && data.product) {
-                const name = data.product.product_name || data.product.generic_name || `Item (${barcode})`;
+                const name = data.product.product_name || data.product.generic_name || `Item (${cleanCode})`;
                 const tags = data.product.categories_tags || [];
                 const keyword = tags.length ? tags[tags.length - 1].split(":").pop().replace(/-/g, " ") : name.split(" ")[0];
                 document.getElementById("itemName").value = name;
                 document.getElementById("itemCategory").value = keyword;
-                showToast(`Found: ${name}! Choose storage zone & expiry date below.`);
+                saveBarcodeToCache(cleanCode, name, keyword, document.getElementById("itemZone").value);
+                setPendingBarcode(cleanCode, `✓ Barcode ${cleanCode} saved for offline recall`);
+                showToast(`Found: ${name}! Pick expiry date below.`);
             } else {
-                showToast(`Barcode ${barcode} is new! Type its name below to save.`);
+                setPendingBarcode(cleanCode, `🆕 New barcode ${cleanCode} — type name below to remember it`);
+                document.getElementById("itemName").focus();
+                showToast(`New barcode ${cleanCode}! Type its name below—PantryPal will remember it next time.`);
             }
         } catch (e) {
-            showToast("Offline or slow network — please enter the item name manually.");
+            setPendingBarcode(cleanCode, `📴 Offline barcode ${cleanCode} — type name below to save locally`);
+            document.getElementById("itemName").focus();
+            showToast("Offline — type the item name below and PantryPal will remember this barcode!");
         }
     }
 
@@ -1015,6 +1112,14 @@
 
         if (!name || !expiryDate) return;
 
+        // If a barcode was just scanned, save/update the name + zone in local barcode memory
+        let learnedMsg = "";
+        if (pendingBarcode) {
+            saveBarcodeToCache(pendingBarcode, name, category, zone);
+            learnedMsg = " (barcode saved offline!)";
+            clearPendingBarcode();
+        }
+
         const items = getItems();
         items.push({ id: Date.now(), name, category, expiryDate, qty, zone });
         saveItems(items);
@@ -1028,7 +1133,7 @@
         document.getElementById("itemQty").value = "1";
         selectFormZone(zone);
 
-        showToast(`Added ${qty}× '${name}' to ${zone}!`);
+        showToast(`Added ${qty}× '${name}' to ${zone}${learnedMsg}`);
         handleSearch();
     }
 
@@ -1116,7 +1221,7 @@
         handleSearch();
     }
 
-    // --- RESTOCK TAB & SUNDAY WEEKLY ALERT ---
+    // --- RESTOCK TAB, SHARE BUTTON & SUNDAY WEEKLY ALERT ---
     function addManualRestock(e) {
         e.preventDefault();
         const input = document.getElementById("manualRestockInput");
@@ -1130,6 +1235,43 @@
         saveRestockItems(updated);
         renderRestockList();
         showToast("Checked off your Restock List!");
+    }
+
+    async function shareRestockList() {
+        const list = getRestockItems();
+        if (!list.length) {
+            showToast("Your Restock List is empty — add items first to share!");
+            return;
+        }
+
+        const bullets = list.map((item, idx) => `${idx + 1}. ${item.name}`).join("\n");
+        const shareText = `🌻 PantryPal Grocery Restock List:\n\n${bullets}`;
+
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: "PantryPal Restock List",
+                    text: shareText
+                });
+                return;
+            } catch (e) {
+                // User cancelled or WebView blocked share sheet — fall through to clipboard
+            }
+        }
+
+        try {
+            await navigator.clipboard.writeText(shareText);
+            showToast("Restock List copied to clipboard — ready to paste in WhatsApp!");
+        } catch (err) {
+            // Legacy textarea fallback for older Android WebViews
+            const ta = document.createElement("textarea");
+            ta.value = shareText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast("Restock List copied — paste it into WhatsApp or Notes!");
+        }
     }
 
     function updateRestockBadge() {
@@ -1253,7 +1395,6 @@
     function renderApp(searchFilter = "") {
         const allItems = getItems();
 
-        // Filter by zone first, then search query
         const zoneFiltered = activeZoneFilter === "All"
             ? allItems
             : allItems.filter(i => i.zone === activeZoneFilter);
@@ -1285,7 +1426,6 @@
         today.setHours(0, 0, 0, 0);
         const expiringSoon = [];
 
-        // Check expiring items across all zones for recipes
         allItems.forEach(item => {
             const exp = new Date(item.expiryDate + "T00:00:00");
             const daysLeft = Math.round((exp - today) / (1000 * 60 * 60 * 24));
