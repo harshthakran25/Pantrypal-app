@@ -223,6 +223,12 @@
             display: none;
         }
 
+        .search-hint {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 7px;
+        }
+
         .search-status {
             display: none;
             margin-top: 12px;
@@ -324,7 +330,7 @@
         .form-group { margin-bottom: 14px; }
         label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; }
 
-        input[type="text"], input[type="date"], input[type="number"] {
+        input[type="text"], input[type="date"], input[type="number"], select {
             width: 100%;
             padding: 13px 14px;
             border: 2px solid #F2DFCE;
@@ -335,12 +341,12 @@
             outline: none;
         }
 
-        input:focus { border-color: var(--terracotta); }
+        input:focus, select:focus { border-color: var(--terracotta); }
 
-        /* Form Row for Quantity + Zone */
-        .form-row-2 {
+        /* Form Row for Quantity + Unit + Zone */
+        .qty-unit-row {
             display: grid;
-            grid-template-columns: 115px 1fr;
+            grid-template-columns: 1fr 110px;
             gap: 10px;
             margin-bottom: 14px;
         }
@@ -356,7 +362,7 @@
         }
 
         .qty-step-btn {
-            width: 34px;
+            width: 38px;
             height: 100%;
             border: none;
             background: var(--apricot-soft);
@@ -375,21 +381,29 @@
             background: transparent;
         }
 
+        .unit-select {
+            height: 48px;
+            padding: 0 10px;
+            font-weight: 800;
+            text-align: center;
+            cursor: pointer;
+        }
+
         /* Storage Zone Selector Pills */
         .zone-selector {
             display: flex;
-            gap: 6px;
+            gap: 8px;
         }
 
         .zone-pill-btn {
             flex: 1;
-            height: 48px;
+            height: 46px;
             border: 2px solid #F2DFCE;
             background: #FFFDFB;
             color: var(--text-muted);
             border-radius: 14px;
             font-weight: 800;
-            font-size: 0.82rem;
+            font-size: 0.86rem;
             cursor: pointer;
             transition: all 0.15s ease;
         }
@@ -542,11 +556,13 @@
         .qty-mini-btn:active { background: #FDE2C4; }
 
         .qty-val {
-            min-width: 26px;
+            min-width: 34px;
+            padding: 0 6px;
             text-align: center;
             font-weight: 800;
-            font-size: 0.9rem;
+            font-size: 0.86rem;
             color: var(--text-dark);
+            white-space: nowrap;
         }
 
         .sub-actions-row {
@@ -728,11 +744,12 @@
                     type="text"
                     id="searchInput"
                     class="search-input"
-                    placeholder="Search item (e.g., Milk, Maggi, Chocolate)..."
+                    placeholder="Search in English or Hinglish (e.g., Dhaniya, Dahi, Atta)..."
                     oninput="handleSearch()"
                 >
                 <button type="button" id="clearSearchBtn" class="clear-search" onclick="clearSearch()">✕</button>
             </div>
+            <p class="search-hint">Supports Hinglish & English (e.g., dhaniya ↔ coriander, dahi ↔ curd, aloo ↔ potato).</p>
             <div id="searchStatus" class="search-status"></div>
         </div>
 
@@ -763,26 +780,39 @@
 
                 <div class="form-group">
                     <label for="itemName">What is the food item?</label>
-                    <input type="text" id="itemName" placeholder="e.g., Amul Milk, Tomatoes, Bread" required>
+                    <input type="text" id="itemName" placeholder="e.g., Amul Milk, Aashirvaad Atta, Toor Dal" required>
                 </div>
 
-                <!-- Quantity & Storage Zone Row -->
-                <div class="form-row-2">
+                <!-- Quantity & Unit Row -->
+                <div class="qty-unit-row">
                     <div>
                         <label for="itemQty">Quantity</label>
                         <div class="qty-input-box">
                             <button type="button" class="qty-step-btn" onclick="adjustFormQty(-1)">−</button>
-                            <input type="number" id="itemQty" value="1" min="1" max="99" required>
+                            <input type="number" id="itemQty" value="1" min="0.1" max="9999" step="any" required>
                             <button type="button" class="qty-step-btn" onclick="adjustFormQty(1)">+</button>
                         </div>
                     </div>
                     <div>
-                        <label>Storage Zone</label>
-                        <div class="zone-selector" id="formZoneSelector">
-                            <button type="button" class="zone-pill-btn selected" data-zone="Fridge" onclick="selectFormZone('Fridge')">🧊 Fridge</button>
-                            <button type="button" class="zone-pill-btn" data-zone="Freezer" onclick="selectFormZone('Freezer')">❄️ Freezer</button>
-                            <button type="button" class="zone-pill-btn" data-zone="Pantry" onclick="selectFormZone('Pantry')">🧺 Pantry</button>
-                        </div>
+                        <label for="itemUnit">Unit</label>
+                        <select id="itemUnit" class="unit-select" onchange="onFormUnitChange()">
+                            <option value="pcs" selected>pcs</option>
+                            <option value="kg">kg</option>
+                            <option value="g">g</option>
+                            <option value="L">L</option>
+                            <option value="ml">ml</option>
+                            <option value="pkt">pkt</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Storage Zone Row -->
+                <div class="form-group">
+                    <label>Storage Zone</label>
+                    <div class="zone-selector" id="formZoneSelector">
+                        <button type="button" class="zone-pill-btn selected" data-zone="Fridge" onclick="selectFormZone('Fridge')">🧊 Fridge</button>
+                        <button type="button" class="zone-pill-btn" data-zone="Freezer" onclick="selectFormZone('Freezer')">❄️ Freezer</button>
+                        <button type="button" class="zone-pill-btn" data-zone="Pantry" onclick="selectFormZone('Pantry')">🧺 Pantry</button>
                     </div>
                 </div>
 
@@ -843,7 +873,7 @@
 
             <!-- Quick manual add to restock list -->
             <form onsubmit="addManualRestock(event)" style="display:flex; gap:8px; margin-bottom:16px;">
-                <input type="text" id="manualRestockInput" placeholder="Add item to buy..." required style="padding:12px;">
+                <input type="text" id="manualRestockInput" placeholder="Add item to buy (e.g., 5 kg Atta)..." required style="padding:12px;">
                 <button type="submit" class="btn-small-primary" style="white-space:nowrap;">+ Add</button>
             </form>
 
@@ -888,6 +918,94 @@
     let activeZoneFilter = "All";
     let pendingBarcode = "";
 
+    // --- BILINGUAL / HINGLISH KITCHEN SYNONYM GROUPS ---
+    const HINGLISH_GROUPS = [
+        ["doodh", "milk"],
+        ["dahi", "curd", "yogurt", "yoghurt"],
+        ["ghee", "clarified butter"],
+        ["makkhan", "butter"],
+        ["paneer", "cottage cheese"],
+        ["atta", "wheat flour", "chakki"],
+        ["maida", "refined flour", "all purpose flour"],
+        ["besan", "gram flour", "chickpea flour"],
+        ["sooji", "suji", "rava", "semolina"],
+        ["chawal", "rice", "basmati"],
+        ["poha", "flattened rice"],
+        ["cheeni", "chini", "shakkar", "sugar"],
+        ["gud", "jaggery"],
+        ["namak", "salt"],
+        ["tel", "oil", "mustard oil", "sunflower oil", "refined oil"],
+        ["chai", "chai patti", "tea", "tea leaves"],
+        ["aloo", "alu", "potato", "potatoes"],
+        ["pyaz", "pyaaz", "kanda", "onion", "onions"],
+        ["tamatar", "tomato", "tomatoes"],
+        ["adrak", "ginger"],
+        ["lahsun", "lehsun", "garlic"],
+        ["mirchi", "hari mirch", "lal mirch", "chilli", "chili", "chili powder"],
+        ["dhaniya", "coriander", "cilantro"],
+        ["pudina", "mint"],
+        ["palak", "spinach"],
+        ["gobhi", "gobi", "cauliflower"],
+        ["patta gobhi", "band gobhi", "cabbage"],
+        ["bhindi", "okra", "ladyfinger", "lady finger"],
+        ["baingan", "brinjal", "eggplant"],
+        ["matar", "peas", "green peas"],
+        ["gajar", "carrot", "carrots"],
+        ["kheera", "kakdi", "cucumber"],
+        ["nimbu", "lemon", "lime"],
+        ["shimla mirch", "capsicum", "bell pepper"],
+        ["lauki", "ghiya", "bottle gourd"],
+        ["haldi", "turmeric"],
+        ["jeera", "cumin"],
+        ["rai", "sarson", "mustard", "mustard seeds"],
+        ["hing", "asafoetida"],
+        ["elaichi", "cardamom"],
+        ["dalchini", "cinnamon"],
+        ["laung", "clove", "cloves"],
+        ["kali mirch", "black pepper", "pepper"],
+        ["ajwain", "carom seeds"],
+        ["saunf", "fennel", "fennel seeds"],
+        ["rajma", "kidney beans"],
+        ["chana", "chole", "kabuli chana", "chickpeas"],
+        ["dal", "daal", "lentils", "toor", "arhar", "moong", "urad", "masoor"]
+    ];
+
+    function expandSearchTerms(rawQuery) {
+        const q = rawQuery.toLowerCase().trim();
+        if (!q) return [];
+        const terms = new Set([q]);
+
+        HINGLISH_GROUPS.forEach(group => {
+            const matchesGroup = group.some(word =>
+                word === q ||
+                (q.length >= 3 && (word.includes(q) || q.includes(word)))
+            );
+            if (matchesGroup) {
+                group.forEach(syn => terms.add(syn));
+            }
+        });
+
+        return Array.from(terms);
+    }
+
+    function itemMatchesSearch(item, rawQuery) {
+        const q = rawQuery.toLowerCase().trim();
+        if (!q) return { matched: true, viaSynonym: false };
+
+        const haystack = `${item.name} ${item.category || ""}`.toLowerCase();
+        if (haystack.includes(q)) {
+            return { matched: true, viaSynonym: false };
+        }
+
+        const expanded = expandSearchTerms(q);
+        for (const term of expanded) {
+            if (term !== q && haystack.includes(term)) {
+                return { matched: true, viaSynonym: true };
+            }
+        }
+        return { matched: false, viaSynonym: false };
+    }
+
     // Set minimum date picker to today (local date safe)
     function formatLocalISO(dateObj) {
         const y = dateObj.getFullYear();
@@ -912,6 +1030,49 @@
         document.getElementById("nav-kitchen").classList.toggle("active", tabName === "kitchen");
         document.getElementById("nav-restock").classList.toggle("active", tabName === "restock");
         if (tabName === "restock") renderRestockList();
+    }
+
+    // --- QUANTITY & UNIT FORMATTING HELPERS ---
+    function getStepForUnit(unit) {
+        if (unit === "kg" || unit === "L") return 0.5;
+        if (unit === "g" || unit === "ml") return 100;
+        return 1;
+    }
+
+    function roundQty(val) {
+        return Math.round(val * 100) / 100;
+    }
+
+    function formatQtyWithUnit(qty, unit) {
+        const u = unit || "pcs";
+        if (u === "pcs") return `${qty}`;
+        return `${qty} ${u}`;
+    }
+
+    function formatItemLabel(qty, unit, name) {
+        const u = unit || "pcs";
+        if (u === "pcs") return `${qty}× ${name}`;
+        return `${qty} ${u} ${name}`;
+    }
+
+    function onFormUnitChange() {
+        const unit = document.getElementById("itemUnit").value;
+        const input = document.getElementById("itemQty");
+        const current = parseFloat(input.value) || 1;
+        if ((unit === "g" || unit === "ml") && current < 50) {
+            input.value = "500";
+        } else if ((unit === "pcs" || unit === "pkt" || unit === "kg" || unit === "L") && current >= 100) {
+            input.value = "1";
+        }
+    }
+
+    function adjustFormQty(direction) {
+        const input = document.getElementById("itemQty");
+        const unit = document.getElementById("itemUnit").value;
+        const step = getStepForUnit(unit);
+        const current = parseFloat(input.value) || step;
+        const next = roundQty(Math.max(step, Math.min(9999, current + direction * step)));
+        input.value = next;
     }
 
     // --- DAILY EXPIRY-TODAY ALERT BANNER ---
@@ -964,13 +1125,14 @@
         return JSON.parse(localStorage.getItem("pantrypal_barcode_cache") || "{}");
     }
 
-    function saveBarcodeToCache(barcode, name, category, zone) {
+    function saveBarcodeToCache(barcode, name, category, zone, unit) {
         if (!barcode || !name) return;
         const cache = getBarcodeCache();
         cache[barcode] = {
             name: name.trim(),
             category: (category || name).trim(),
-            zone: zone || "Pantry"
+            zone: zone || "Pantry",
+            unit: unit || "pcs"
         };
         localStorage.setItem("pantrypal_barcode_cache", JSON.stringify(cache));
     }
@@ -988,13 +1150,7 @@
         document.getElementById("scannedBarcodeBadge").style.display = "none";
     }
 
-    // --- FORM HELPERS (Quantity, Zone, Quick Expiry Presets) ---
-    function adjustFormQty(delta) {
-        const input = document.getElementById("itemQty");
-        const current = parseInt(input.value, 10) || 1;
-        input.value = Math.max(1, Math.min(99, current + delta));
-    }
-
+    // --- ZONE & EXPIRY PRESETS ---
     function selectFormZone(zone) {
         document.getElementById("itemZone").value = zone;
         document.querySelectorAll("#formZoneSelector .zone-pill-btn").forEach(btn => {
@@ -1182,6 +1338,7 @@
             document.getElementById("itemName").value = saved.name;
             document.getElementById("itemCategory").value = saved.category || saved.name;
             if (saved.zone) selectFormZone(saved.zone);
+            if (saved.unit) document.getElementById("itemUnit").value = saved.unit;
             setPendingBarcode(cleanCode, `⚡ Saved Barcode (${cleanCode}) recalled offline`);
             showToast(`Recalled '${saved.name}' from your offline barcode memory!`);
             return;
@@ -1197,7 +1354,7 @@
                 const keyword = tags.length ? tags[tags.length - 1].split(":").pop().replace(/-/g, " ") : name.split(" ")[0];
                 document.getElementById("itemName").value = name;
                 document.getElementById("itemCategory").value = keyword;
-                saveBarcodeToCache(cleanCode, name, keyword, document.getElementById("itemZone").value);
+                saveBarcodeToCache(cleanCode, name, keyword, document.getElementById("itemZone").value, document.getElementById("itemUnit").value);
                 setPendingBarcode(cleanCode, `✓ Barcode ${cleanCode} saved for offline recall`);
                 showToast(`Found: ${name}! Pick expiry date below.`);
             } else {
@@ -1217,6 +1374,7 @@
         return JSON.parse(localStorage.getItem("pantrypal_items") || "[]").map(item => ({
             ...item,
             qty: typeof item.qty === "number" && item.qty > 0 ? item.qty : 1,
+            unit: item.unit || "pcs",
             zone: item.zone || "Pantry",
             lowStock: Boolean(item.lowStock)
         }));
@@ -1236,7 +1394,7 @@
         updateRestockBadge();
     }
 
-    function addToRestockList(name, reason = "Emptied") {
+    function addToRestockList(name, reason = "Emptied", packNote = "") {
         const cleanName = name.trim();
         if (!cleanName) return;
         const list = getRestockItems();
@@ -1248,11 +1406,13 @@
                 id: Date.now(),
                 name: cleanName,
                 emptiedOn: dateStr,
-                reason
+                reason,
+                packNote
             });
             saveRestockItems(list);
-        } else if (reason === "Emptied") {
-            list[existingIdx].reason = "Emptied";
+        } else {
+            if (reason === "Emptied") list[existingIdx].reason = "Emptied";
+            if (packNote) list[existingIdx].packNote = packNote;
             list[existingIdx].emptiedOn = dateStr;
             saveRestockItems(list);
         }
@@ -1263,20 +1423,21 @@
         const name = document.getElementById("itemName").value.trim();
         const expiryDate = document.getElementById("expiryDate").value;
         const category = document.getElementById("itemCategory").value.trim() || name;
-        const qty = Math.max(1, parseInt(document.getElementById("itemQty").value, 10) || 1);
+        const qty = Math.max(0.1, roundQty(parseFloat(document.getElementById("itemQty").value) || 1));
+        const unit = document.getElementById("itemUnit").value || "pcs";
         const zone = document.getElementById("itemZone").value || "Fridge";
 
         if (!name || !expiryDate) return;
 
         let learnedMsg = "";
         if (pendingBarcode) {
-            saveBarcodeToCache(pendingBarcode, name, category, zone);
+            saveBarcodeToCache(pendingBarcode, name, category, zone, unit);
             learnedMsg = " (barcode saved offline!)";
             clearPendingBarcode();
         }
 
         const items = getItems();
-        items.push({ id: Date.now(), name, category, expiryDate, qty, zone, lowStock: false });
+        items.push({ id: Date.now(), name, category, expiryDate, qty, unit, zone, lowStock: false });
         saveItems(items);
 
         // Remove from restock list automatically if restocked
@@ -1286,9 +1447,10 @@
         document.getElementById("addForm").reset();
         document.getElementById("itemCategory").value = "";
         document.getElementById("itemQty").value = "1";
+        document.getElementById("itemUnit").value = "pcs";
         selectFormZone(zone);
 
-        showToast(`Added ${qty}× '${name}' to ${zone}${learnedMsg}`);
+        showToast(`Added ${formatItemLabel(qty, unit, name)} to ${zone}${learnedMsg}`);
         handleSearch();
         checkDailyExpiryAlert();
     }
@@ -1302,8 +1464,10 @@
         target.lowStock = !target.lowStock;
         saveItems(items);
 
+        const packNote = target.unit !== "pcs" ? `${target.qty} ${target.unit}` : "";
+
         if (target.lowStock) {
-            addToRestockList(target.name, "Running low");
+            addToRestockList(target.name, "Running low", packNote);
             showToast(`Marked '${target.name}' as Running Low & added to Restock List!`);
         } else {
             const updatedRestock = getRestockItems().filter(
@@ -1318,16 +1482,18 @@
         else renderApp("");
     }
 
-    function changeItemQty(id, delta) {
+    function changeItemQty(id, direction) {
         const items = getItems();
         const idx = items.findIndex(item => item.id === id);
         if (idx === -1) return;
 
         const target = items[idx];
-        const newQty = (target.qty || 1) + delta;
+        const step = getStepForUnit(target.unit);
+        const newQty = roundQty((target.qty || 1) + direction * step);
+        const packNote = target.unit !== "pcs" ? `${target.qty} ${target.unit}` : "";
 
         if (newQty <= 0) {
-            addToRestockList(target.name, "Emptied");
+            addToRestockList(target.name, "Emptied", packNote);
             items.splice(idx, 1);
             saveItems(items);
             showToast(`'${target.name}' reached 0 — moved to Restock List!`);
@@ -1346,7 +1512,8 @@
         const allItems = getItems();
         const target = allItems.find(item => item.id === id);
         if (target) {
-            addToRestockList(target.name, "Emptied");
+            const packNote = target.unit !== "pcs" ? `${target.qty} ${target.unit}` : "";
+            addToRestockList(target.name, "Emptied", packNote);
         }
         const remaining = allItems.filter(item => item.id !== id);
         saveItems(remaining);
@@ -1358,7 +1525,7 @@
         checkDailyExpiryAlert();
     }
 
-    // --- SEARCH ("Do I have it or not?") ---
+    // --- BILINGUAL / HINGLISH SEARCH ("Do I have it or not?") ---
     function handleSearch() {
         const query = document.getElementById("searchInput").value.trim();
         const clearBtn = document.getElementById("clearSearchBtn");
@@ -1373,18 +1540,21 @@
         }
 
         const items = getItems();
-        const matches = items.filter(i =>
-            i.name.toLowerCase().includes(query.toLowerCase()) ||
-            (i.category && i.category.toLowerCase().includes(query.toLowerCase()))
-        );
+        let matchedViaSynonym = false;
+        const matches = items.filter(i => {
+            const res = itemMatchesSearch(i, query);
+            if (res.matched && res.viaSynonym) matchedViaSynonym = true;
+            return res.matched;
+        });
 
         statusBox.style.display = "block";
         if (matches.length > 0) {
             statusBox.className = "search-status found";
             const summary = matches.map(m =>
-                `${m.qty}× ${m.name}${m.lowStock ? " [Running Low]" : ""} (${m.zone}, Exp: ${m.expiryDate})`
+                `${formatItemLabel(m.qty, m.unit, m.name)}${m.lowStock ? " [Running Low]" : ""} (${m.zone}, Exp: ${m.expiryDate})`
             ).join(" • ");
-            statusBox.innerHTML = `✅ Yes! In your kitchen: ${summary}`;
+            const hintTag = matchedViaSynonym ? ` (matched via "${query}")` : "";
+            statusBox.innerHTML = `✅ Yes! In your kitchen${hintTag}: ${summary}`;
         } else {
             statusBox.className = "search-status missing";
             statusBox.innerHTML = `
@@ -1421,7 +1591,6 @@
         const updated = list.filter(i => i.id !== id);
         saveRestockItems(updated);
 
-        // If item was still in kitchen marked Running Low, clear its lowStock badge
         if (boughtItem) {
             const kitchenItems = getItems();
             let changed = false;
@@ -1449,8 +1618,9 @@
         }
 
         const bullets = list.map((item, idx) => {
-            const note = item.reason === "Running low" ? " (Running low)" : "";
-            return `${idx + 1}. ${item.name}${note}`;
+            const pack = item.packNote ? ` (${item.packNote})` : "";
+            const note = item.reason === "Running low" ? " [Running low]" : "";
+            return `${idx + 1}. ${item.name}${pack}${note}`;
         }).join("\n");
         const shareText = `🌻 PantryPal Grocery Restock List:\n\n${bullets}`;
 
@@ -1574,7 +1744,7 @@
         container.innerHTML = list.map(item => `
             <div class="item-row">
                 <div class="item-info">
-                    <h3>${item.name}</h3>
+                    <h3>${item.name}${item.packNote ? ` <span style="font-size:0.84rem; color:var(--terracotta);">(${item.packNote})</span>` : ""}</h3>
                     <p>${item.reason || "Emptied"} • ${item.emptiedOn}</p>
                 </div>
                 <button class="btn-bought" onclick="removeRestockItem(${item.id})">Bought ✓</button>
@@ -1674,10 +1844,7 @@
             : allItems.filter(i => i.zone === activeZoneFilter);
 
         const items = searchFilter
-            ? zoneFiltered.filter(i =>
-                i.name.toLowerCase().includes(searchFilter.toLowerCase()) ||
-                (i.category && i.category.toLowerCase().includes(searchFilter.toLowerCase()))
-              )
+            ? zoneFiltered.filter(i => itemMatchesSearch(i, searchFilter).matched)
             : zoneFiltered;
 
         const listDiv = document.getElementById("pantryList");
@@ -1743,7 +1910,7 @@
                     <div class="item-actions">
                         <div class="qty-stepper">
                             <button type="button" class="qty-mini-btn" onclick="changeItemQty(${item.id}, -1)" aria-label="Decrease quantity">−</button>
-                            <span class="qty-val">${item.qty}</span>
+                            <span class="qty-val">${formatQtyWithUnit(item.qty, item.unit)}</span>
                             <button type="button" class="qty-mini-btn" onclick="changeItemQty(${item.id}, 1)" aria-label="Increase quantity">+</button>
                         </div>
                         <div class="sub-actions-row">
