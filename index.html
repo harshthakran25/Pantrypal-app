@@ -35,13 +35,13 @@
         body {
             background-color: var(--bg-cream);
             color: var(--text-dark);
-            padding-bottom: 60px;
+            padding-bottom: 92px;
         }
 
         header {
             background: linear-gradient(135deg, #F4A261, #E06D3B);
             color: white;
-            padding: 36px 20px 24px;
+            padding: 34px 20px 22px;
             text-align: center;
             border-bottom-left-radius: 28px;
             border-bottom-right-radius: 28px;
@@ -59,33 +59,156 @@
             border-left: 5px solid var(--terracotta);
             padding: 14px 16px;
             border-radius: 14px;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             font-weight: 700;
             font-size: 0.95rem;
+        }
+
+        /* Sunday Alert Banner */
+        .sunday-banner {
+            display: none;
+            background: linear-gradient(135deg, #FFF1DF, #FDE2C4);
+            border: 2px solid var(--terracotta);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 18px;
+            box-shadow: 0 6px 18px rgba(224, 109, 59, 0.14);
+        }
+
+        .sunday-banner-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .sunday-banner h3 {
+            color: var(--terracotta);
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+
+        .sunday-banner p {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .sunday-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small-primary {
+            background: var(--terracotta);
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .btn-small-ghost {
+            background: white;
+            color: var(--text-muted);
+            border: 1px solid #EBD6C3;
+            padding: 9px 12px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
         }
 
         .card {
             background: var(--card-warm);
             border-radius: 22px;
             padding: 20px;
-            margin-bottom: 22px;
+            margin-bottom: 20px;
             box-shadow: 0 6px 20px rgba(61, 44, 46, 0.06);
             border: 1px solid #F7E8D8;
         }
 
         .card-title {
-            font-size: 1.2rem;
+            font-size: 1.18rem;
             font-weight: 800;
             margin-bottom: 14px;
             color: var(--terracotta);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
+        /* Search Box ("Do I have this?") */
+        .search-wrap {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 42px 14px 16px;
+            border: 2px solid #F2DFCE;
+            border-radius: 16px;
+            font-size: 1rem;
+            background-color: #FFFDFB;
+            color: var(--text-dark);
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--terracotta);
+        }
+
+        .clear-search {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #F7E8D8;
+            border: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            font-weight: 800;
+            color: var(--text-dark);
+            cursor: pointer;
+            display: none;
+        }
+
+        .search-status {
+            display: none;
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        .search-status.found {
+            background: var(--sage-bg);
+            color: var(--sage-fresh);
+            border: 1px solid #BCE3DD;
+        }
+
+        .search-status.missing {
+            background: var(--amber-bg);
+            color: #92400E;
+            border: 1px solid #FDE68A;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Scanner & Camera Lens Controls */
         .scan-btn {
             width: 100%;
             background: linear-gradient(135deg, #F4A261, #E06D3B);
             color: white;
             border: none;
-            font-size: 1.1rem;
+            font-size: 1.08rem;
             font-weight: 800;
             padding: 16px;
             border-radius: 16px;
@@ -99,6 +222,35 @@
             border-radius: 16px;
             overflow: hidden;
             display: none;
+            background: #1E1617;
+        }
+
+        .camera-controls {
+            display: none;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cam-ctrl-btn {
+            flex: 1;
+            min-width: 120px;
+            background: var(--apricot-soft);
+            color: var(--terracotta);
+            border: 1px solid #F2D3B8;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .cam-hint {
+            display: none;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            text-align: center;
         }
 
         .divider {
@@ -144,10 +296,11 @@
             background-color: #FFFBF5;
             border: 1px solid #F7E8D8;
             margin-bottom: 10px;
+            gap: 10px;
         }
 
         .item-info h3 { font-size: 1.05rem; font-weight: 800; }
-        .item-info p { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+        .item-info p { font-size: 0.84rem; color: var(--text-muted); margin-top: 2px; }
 
         .badge {
             display: inline-block;
@@ -171,6 +324,19 @@
             font-weight: 800;
             font-size: 0.85rem;
             cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-bought {
+            background-color: var(--sage-bg);
+            color: var(--sage-fresh);
+            border: none;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            cursor: pointer;
+            white-space: nowrap;
         }
 
         .recipe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -186,7 +352,57 @@
         .recipe-card-body { padding: 10px; }
         .recipe-tag { font-size: 0.72rem; font-weight: 800; color: var(--terracotta); text-transform: uppercase; }
         .recipe-title { font-size: 0.92rem; font-weight: 800; margin-top: 3px; }
-        .empty-state { text-align: center; color: var(--text-muted); padding: 20px 10px; }
+        .empty-state { text-align: center; color: var(--text-muted); padding: 20px 10px; line-height: 1.5; }
+
+        /* Bottom Navigation Tabs */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #FFFFFF;
+            border-top: 1px solid #F2DFCE;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 8px 14px;
+            box-shadow: 0 -4px 16px rgba(61, 44, 46, 0.06);
+            z-index: 100;
+        }
+
+        .nav-tab {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            color: var(--text-muted);
+            font-weight: 800;
+            font-size: 0.82rem;
+            cursor: pointer;
+            position: relative;
+            padding: 4px 16px;
+            border-radius: 14px;
+        }
+
+        .nav-tab.active {
+            color: var(--terracotta);
+            background: var(--apricot-soft);
+        }
+
+        .nav-icon { font-size: 1.25rem; }
+
+        .nav-pill {
+            position: absolute;
+            top: 2px;
+            right: 8px;
+            background: var(--terracotta);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 999px;
+        }
     </style>
 </head>
 <body>
@@ -199,46 +415,122 @@
 <div class="container">
     <div id="toast" class="toast"></div>
 
-    <!-- Step 1: Scan or Add Item -->
-    <div class="card">
-        <div class="card-title">📸 Add New Grocery Item</div>
-        <button type="button" class="scan-btn" id="scanToggleBtn" onclick="toggleScanner()">
-            📷 Tap to Scan Barcode
-        </button>
-        <div id="reader"></div>
-
-        <div class="divider">— OR ENTER DETAILS BELOW —</div>
-
-        <form id="addForm" onsubmit="saveGroceryItem(event)">
-            <input type="hidden" id="itemCategory" value="">
-            <div class="form-group">
-                <label for="itemName">What is the food item?</label>
-                <input type="text" id="itemName" placeholder="e.g., Amul Milk, Tomatoes, Bread" required>
-            </div>
-            <div class="form-group">
-                <label for="expiryDate">Best Before / Expiry Date</label>
-                <input type="date" id="expiryDate" required>
-            </div>
-            <button type="submit" class="btn-save">✓ Save to My Kitchen</button>
-        </form>
+    <!-- Sunday Weekly Restock Reminder Banner -->
+    <div id="sundayBanner" class="sunday-banner">
+        <div class="sunday-banner-header">
+            <h3>🗓️ Sunday Restock Reminder</h3>
+        </div>
+        <p id="sundayBannerText">You have items that ran out this week. Review your Restock List before grocery shopping!</p>
+        <div class="sunday-actions">
+            <button type="button" class="btn-small-primary" onclick="switchTab('restock')">Open Restock List</button>
+            <button type="button" class="btn-small-ghost" onclick="dismissSundayBanner()">Dismiss for Today</button>
+        </div>
     </div>
 
-    <!-- Step 2: Recipe Ideas -->
-    <div class="card" id="recipeSection" style="display:none;">
-        <div class="card-title">🍳 Quick Meal Ideas (Use Soon!)</div>
-        <div class="recipe-grid" id="recipeGrid"></div>
+    <!-- TAB 1: KITCHEN & SCANNER -->
+    <div id="tab-kitchen">
+        <!-- Quick Search ("Do I have this?") -->
+        <div class="card">
+            <div class="card-title">🔍 Check Your Kitchen</div>
+            <div class="search-wrap">
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search-input"
+                    placeholder="Search item (e.g., Milk, Maggi, Chocolate)..."
+                    oninput="handleSearch()"
+                >
+                <button type="button" id="clearSearchBtn" class="clear-search" onclick="clearSearch()">✕</button>
+            </div>
+            <div id="searchStatus" class="search-status"></div>
+        </div>
+
+        <!-- Step 1: Scan or Add Item -->
+        <div class="card">
+            <div class="card-title">📸 Add New Grocery Item</div>
+            <button type="button" class="scan-btn" id="scanToggleBtn" onclick="toggleScanner()">
+                📷 Tap to Scan Barcode
+            </button>
+            <div id="reader"></div>
+            <div class="camera-controls" id="cameraControls">
+                <button type="button" class="cam-ctrl-btn" id="switchLensBtn" onclick="switchCameraLens()">🔄 Switch Lens</button>
+                <button type="button" class="cam-ctrl-btn" id="zoomBtn" onclick="cycleCameraZoom()">🔍 Zoom: 2.0×</button>
+            </div>
+            <p class="cam-hint" id="camHint">Tip: Hold small chocolate or soup packets 12–18 cm away using Zoom 2×.</p>
+
+            <div class="divider">— OR ENTER DETAILS BELOW —</div>
+
+            <form id="addForm" onsubmit="saveGroceryItem(event)">
+                <input type="hidden" id="itemCategory" value="">
+                <div class="form-group">
+                    <label for="itemName">What is the food item?</label>
+                    <input type="text" id="itemName" placeholder="e.g., Amul Milk, Tomatoes, Bread" required>
+                </div>
+                <div class="form-group">
+                    <label for="expiryDate">Best Before / Expiry Date</label>
+                    <input type="date" id="expiryDate" required>
+                </div>
+                <button type="submit" class="btn-save">✓ Save to My Kitchen</button>
+            </form>
+        </div>
+
+        <!-- Step 2: Recipe Ideas -->
+        <div class="card" id="recipeSection" style="display:none;">
+            <div class="card-title">🍳 Quick Meal Ideas (Use Soon!)</div>
+            <div class="recipe-grid" id="recipeGrid"></div>
+        </div>
+
+        <!-- Step 3: Inventory -->
+        <div class="card">
+            <div class="card-title">
+                <span>🧺 In Your Fridge & Pantry (<span id="itemCount">0</span>)</span>
+            </div>
+            <div id="pantryList"></div>
+        </div>
     </div>
 
-    <!-- Step 3: Inventory -->
-    <div class="card">
-        <div class="card-title">🧺 In Your Fridge & Pantry (<span id="itemCount">0</span>)</div>
-        <div id="pantryList"></div>
+    <!-- TAB 2: USED / EMPTIED RESTOCK LIST -->
+    <div id="tab-restock" style="display:none;">
+        <div class="card">
+            <div class="card-title">
+                <span>🛒 Emptied / Restock List (<span id="restockCount">0</span>)</span>
+                <button type="button" class="btn-small-ghost" onclick="triggerSundayAlert(true)">🔔 Test Sunday Alert</button>
+            </div>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.4;">
+                Items you mark as <strong>Used ✓</strong> automatically appear here. Every <strong>Sunday</strong>, PantryPal reminds you to restock them.
+            </p>
+
+            <!-- Quick manual add to restock list -->
+            <form onsubmit="addManualRestock(event)" style="display:flex; gap:8px; margin-bottom:16px;">
+                <input type="text" id="manualRestockInput" placeholder="Add item to buy..." required style="padding:12px;">
+                <button type="submit" class="btn-small-primary" style="white-space:nowrap;">+ Add</button>
+            </form>
+
+            <div id="restockList"></div>
+        </div>
     </div>
 </div>
+
+<!-- Bottom Navigation Bar -->
+<nav class="bottom-nav">
+    <button type="button" class="nav-tab active" id="nav-kitchen" onclick="switchTab('kitchen')">
+        <span class="nav-icon">🧺</span>
+        <span>Kitchen</span>
+    </button>
+    <button type="button" class="nav-tab" id="nav-restock" onclick="switchTab('restock')">
+        <span class="nav-icon">🛒</span>
+        <span>Restock List</span>
+        <span class="nav-pill" id="navRestockBadge" style="display:none;">0</span>
+    </button>
+</nav>
 
 <script>
     let html5QrCode = null;
     let isScanning = false;
+    let rearCameras = [];
+    let currentCameraIndex = 0;
+    let zoomLevels = [1, 2, 3];
+    let currentZoomIdx = 1; // Default 2.0x for small barcodes
 
     // Set minimum date picker to today
     const todayISO = new Date().toISOString().split("T")[0];
@@ -251,40 +543,164 @@
         setTimeout(() => { toast.style.display = "none"; }, 4500);
     }
 
-    async function toggleScanner() {
+    function switchTab(tabName) {
+        document.getElementById("tab-kitchen").style.display = tabName === "kitchen" ? "block" : "none";
+        document.getElementById("tab-restock").style.display = tabName === "restock" ? "block" : "none";
+        document.getElementById("nav-kitchen").classList.toggle("active", tabName === "kitchen");
+        document.getElementById("nav-restock").classList.toggle("active", tabName === "restock");
+        if (tabName === "restock") renderRestockList();
+    }
+
+    // --- CAMERA & BARCODE SCANNER (Main Lens + Zoom + Autofocus) ---
+    async function detectRearCameras() {
+        try {
+            const devices = await Html5Qrcode.getCameras();
+            const backCams = devices.filter(d => /back|rear|environment/i.test(d.label));
+            const pool = backCams.length ? backCams : devices;
+
+            // Prioritize main/standard lens over ultrawide/macro lenses
+            const sorted = [...pool].sort((a, b) => {
+                const score = (label) => {
+                    const l = (label || "").toLowerCase();
+                    if (/ultra|wide|0\.5|0\.6|macro|depth|tele/.test(l)) return 2;
+                    if (/camera\s*0|main|primary|1x/.test(l)) return 0;
+                    return 1;
+                };
+                return score(a.label) - score(b.label);
+            });
+            rearCameras = sorted;
+        } catch (e) {
+            rearCameras = [];
+        }
+    }
+
+    async function applyZoomAndFocus(zoomFactor) {
+        try {
+            const videoEl = document.querySelector("#reader video");
+            if (!videoEl || !videoEl.srcObject) return;
+            const track = videoEl.srcObject.getVideoTracks()[0];
+            if (!track) return;
+
+            const caps = track.getCapabilities ? track.getCapabilities() : {};
+            const advanced = [];
+
+            if (caps.focusMode && caps.focusMode.includes("continuous")) {
+                advanced.push({ focusMode: "continuous" });
+            }
+            if (caps.zoom) {
+                const clamped = Math.min(caps.zoom.max, Math.max(caps.zoom.min, zoomFactor));
+                advanced.push({ zoom: clamped });
+            }
+            if (advanced.length) {
+                await track.applyConstraints({ advanced });
+            }
+        } catch (e) {
+            // Fallback CSS scale if hardware zoom is restricted on this device
+            const videoEl = document.querySelector("#reader video");
+            if (videoEl) {
+                videoEl.style.transform = `scale(${zoomFactor > 1 ? 1.35 : 1})`;
+            }
+        }
+    }
+
+    async function startScannerWithCamera(cameraTarget) {
         const readerDiv = document.getElementById("reader");
         const btn = document.getElementById("scanToggleBtn");
-
-        if (isScanning && html5QrCode) {
-            await html5QrCode.stop();
-            readerDiv.style.display = "none";
-            btn.textContent = "📷 Tap to Scan Barcode";
-            isScanning = false;
-            return;
-        }
+        const ctrls = document.getElementById("cameraControls");
+        const hint = document.getElementById("camHint");
 
         readerDiv.style.display = "block";
+        ctrls.style.display = "flex";
+        hint.style.display = "block";
         btn.textContent = "✖ Stop Camera";
         isScanning = true;
 
-        html5QrCode = new Html5Qrcode("reader");
-        html5QrCode.start(
-            { facingMode: "environment" },
-            { fps: 10, qrbox: { width: 250, height: 150 } },
+        html5QrCode = new Html5Qrcode("reader", {
+            formatsToSupport: [
+                Html5QrcodeSupportedFormats.EAN_13,
+                Html5QrcodeSupportedFormats.EAN_8,
+                Html5QrcodeSupportedFormats.UPC_A,
+                Html5QrcodeSupportedFormats.UPC_E,
+                Html5QrcodeSupportedFormats.CODE_128,
+                Html5QrcodeSupportedFormats.QR_CODE
+            ],
+            verbose: false
+        });
+
+        const config = {
+            fps: 15,
+            qrbox: (viewfinderWidth, viewfinderHeight) => {
+                const width = Math.min(Math.floor(viewfinderWidth * 0.85), 320);
+                const height = Math.min(Math.floor(viewfinderHeight * 0.45), 140);
+                return { width, height };
+            },
+            videoConstraints: {
+                width: { ideal: 1920 },
+                height: { ideal: 1080 },
+                focusMode: "continuous"
+            }
+        };
+
+        await html5QrCode.start(
+            cameraTarget,
+            config,
             async (barcodeText) => {
-                await html5QrCode.stop();
-                readerDiv.style.display = "none";
-                btn.textContent = "📷 Tap to Scan Barcode";
-                isScanning = false;
+                await stopScanner();
                 lookupOpenFoodFacts(barcodeText);
             },
             () => {}
-        ).catch(() => {
+        );
+
+        // Apply default 2x zoom right after stream starts for small chocolate/soup packets
+        setTimeout(() => applyZoomAndFocus(zoomLevels[currentZoomIdx]), 400);
+    }
+
+    async function stopScanner() {
+        if (html5QrCode && isScanning) {
+            try { await html5QrCode.stop(); } catch (e) {}
+        }
+        document.getElementById("reader").style.display = "none";
+        document.getElementById("cameraControls").style.display = "none";
+        document.getElementById("camHint").style.display = "none";
+        document.getElementById("scanToggleBtn").textContent = "📷 Tap to Scan Barcode";
+        isScanning = false;
+    }
+
+    async function toggleScanner() {
+        if (isScanning) {
+            await stopScanner();
+            return;
+        }
+        try {
+            if (!rearCameras.length) await detectRearCameras();
+            const target = rearCameras.length
+                ? { deviceId: { exact: rearCameras[currentCameraIndex].id } }
+                : { facingMode: "environment" };
+            await startScannerWithCamera(target);
+        } catch (err) {
             showToast("Camera permission needed to scan barcodes. You can also type the item below!");
-            readerDiv.style.display = "none";
-            btn.textContent = "📷 Tap to Scan Barcode";
-            isScanning = false;
-        });
+            await stopScanner();
+        }
+    }
+
+    async function switchCameraLens() {
+        if (!rearCameras.length) await detectRearCameras();
+        if (rearCameras.length <= 1) {
+            showToast("Only one rear camera detected — try tapping Zoom 2× or 3× for small packets.");
+            return;
+        }
+        currentCameraIndex = (currentCameraIndex + 1) % rearCameras.length;
+        await stopScanner();
+        const nextCam = rearCameras[currentCameraIndex];
+        showToast(`Switched to lens ${currentCameraIndex + 1} of ${rearCameras.length}`);
+        await startScannerWithCamera({ deviceId: { exact: nextCam.id } });
+    }
+
+    async function cycleCameraZoom() {
+        currentZoomIdx = (currentZoomIdx + 1) % zoomLevels.length;
+        const z = zoomLevels[currentZoomIdx];
+        document.getElementById("zoomBtn").textContent = `🔍 Zoom: ${z.toFixed(1)}×`;
+        await applyZoomAndFocus(z);
     }
 
     async function lookupOpenFoodFacts(barcode) {
@@ -307,8 +723,33 @@
         }
     }
 
+    // --- STORAGE HELPERS ---
     function getItems() {
         return JSON.parse(localStorage.getItem("pantrypal_items") || "[]");
+    }
+
+    function getRestockItems() {
+        return JSON.parse(localStorage.getItem("pantrypal_restock_list") || "[]");
+    }
+
+    function saveRestockItems(list) {
+        localStorage.setItem("pantrypal_restock_list", JSON.stringify(list));
+        updateRestockBadge();
+    }
+
+    function addToRestockList(name) {
+        const cleanName = name.trim();
+        if (!cleanName) return;
+        const list = getRestockItems();
+        const exists = list.some(i => i.name.toLowerCase() === cleanName.toLowerCase());
+        if (!exists) {
+            list.unshift({
+                id: Date.now(),
+                name: cleanName,
+                emptiedOn: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+            });
+            saveRestockItems(list);
+        }
     }
 
     function saveGroceryItem(e) {
@@ -324,6 +765,10 @@
         items.sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
         localStorage.setItem("pantrypal_items", JSON.stringify(items));
 
+        // Remove from restock list automatically if user just bought & added it back
+        const restock = getRestockItems().filter(r => r.name.toLowerCase() !== name.toLowerCase());
+        saveRestockItems(restock);
+
         document.getElementById("addForm").reset();
         document.getElementById("itemCategory").value = "";
         showToast(`Added '${name}' to your kitchen list!`);
@@ -331,12 +776,156 @@
     }
 
     function deleteItem(id) {
-        const items = getItems().filter(item => item.id !== id);
-        localStorage.setItem("pantrypal_items", JSON.stringify(items));
-        showToast("Item marked as used and removed!");
+        const allItems = getItems();
+        const target = allItems.find(item => item.id === id);
+        if (target) {
+            addToRestockList(target.name);
+        }
+        const remaining = allItems.filter(item => item.id !== id);
+        localStorage.setItem("pantrypal_items", JSON.stringify(remaining));
+        showToast(`Marked '${target ? target.name : "item"}' as used & added to Restock List!`);
         renderApp();
     }
 
+    // --- SEARCH ("Do I have it or not?") ---
+    function handleSearch() {
+        const query = document.getElementById("searchInput").value.trim();
+        const clearBtn = document.getElementById("clearSearchBtn");
+        const statusBox = document.getElementById("searchStatus");
+
+        clearBtn.style.display = query ? "block" : "none";
+
+        if (!query) {
+            statusBox.style.display = "none";
+            renderApp("");
+            return;
+        }
+
+        const items = getItems();
+        const matches = items.filter(i =>
+            i.name.toLowerCase().includes(query.toLowerCase()) ||
+            (i.category && i.category.toLowerCase().includes(query.toLowerCase()))
+        );
+
+        statusBox.style.display = "block";
+        if (matches.length > 0) {
+            statusBox.className = "search-status found";
+            const summary = matches.map(m => `${m.name} (Exp: ${m.expiryDate})`).join(", ");
+            statusBox.innerHTML = `✅ Yes! You have ${matches.length} matching item${matches.length > 1 ? "s" : ""}: ${summary}`;
+        } else {
+            statusBox.className = "search-status missing";
+            statusBox.innerHTML = `
+                <span>❌ Not in your kitchen right now.</span>
+                <button type="button" class="btn-small-primary" onclick="quickAddMissing('${query.replace(/'/g, "\\'")}')">+ Restock List</button>
+            `;
+        }
+
+        renderApp(query);
+    }
+
+    function quickAddMissing(name) {
+        addToRestockList(name);
+        showToast(`Added '${name}' to your Restock List!`);
+    }
+
+    function clearSearch() {
+        document.getElementById("searchInput").value = "";
+        handleSearch();
+    }
+
+    // --- RESTOCK TAB & SUNDAY WEEKLY ALERT ---
+    function addManualRestock(e) {
+        e.preventDefault();
+        const input = document.getElementById("manualRestockInput");
+        addToRestockList(input.value);
+        input.value = "";
+        renderRestockList();
+    }
+
+    function removeRestockItem(id) {
+        const updated = getRestockItems().filter(i => i.id !== id);
+        saveRestockItems(updated);
+        renderRestockList();
+        showToast("Checked off your Restock List!");
+    }
+
+    function updateRestockBadge() {
+        const count = getRestockItems().length;
+        const badge = document.getElementById("navRestockBadge");
+        const headerCount = document.getElementById("restockCount");
+        if (headerCount) headerCount.textContent = count;
+        if (count > 0) {
+            badge.textContent = count;
+            badge.style.display = "inline-block";
+        } else {
+            badge.style.display = "none";
+        }
+    }
+
+    function renderRestockList() {
+        const list = getRestockItems();
+        updateRestockBadge();
+        const container = document.getElementById("restockList");
+
+        if (!list.length) {
+            container.innerHTML = `<div class="empty-state">Your Restock List is empty!<br>When you tap <strong>Used ✓</strong> on any pantry item, it will appear here automatically.</div>`;
+            return;
+        }
+
+        container.innerHTML = list.map(item => `
+            <div class="item-row">
+                <div class="item-info">
+                    <h3>${item.name}</h3>
+                    <p>Emptied on: ${item.emptiedOn}</p>
+                </div>
+                <button class="btn-bought" onclick="removeRestockItem(${item.id})">Bought ✓</button>
+            </div>
+        `).join("");
+    }
+
+    function triggerSundayAlert(forcePreview = false) {
+        const now = new Date();
+        const isSunday = now.getDay() === 0;
+        const restockList = getRestockItems();
+        const dismissedKey = "pantrypal_sunday_dismissed_" + todayISO;
+
+        if (!forcePreview) {
+            if (!isSunday || restockList.length === 0 || localStorage.getItem(dismissedKey)) {
+                return;
+            }
+        }
+
+        const banner = document.getElementById("sundayBanner");
+        const text = document.getElementById("sundayBannerText");
+
+        if (restockList.length === 0) {
+            text.textContent = "Happy Sunday! Your Restock List is currently empty—nothing ran out this week.";
+        } else {
+            const previewNames = restockList.slice(0, 4).map(i => i.name).join(", ");
+            const more = restockList.length > 4 ? ` +${restockList.length - 4} more` : "";
+            text.textContent = `Happy Sunday! You used up ${restockList.length} item${restockList.length > 1 ? "s" : ""}: ${previewNames}${more}.`;
+        }
+
+        banner.style.display = "block";
+
+        // Also trigger browser/WebView notification if permitted
+        if ("Notification" in window) {
+            if (Notification.permission === "granted" && restockList.length > 0) {
+                new Notification("PantryPal — Sunday Restock List", {
+                    body: `Time to restock ${restockList.length} used item(s): ${restockList.slice(0, 3).map(i => i.name).join(", ")}`
+                });
+            } else if (Notification.permission === "default") {
+                Notification.requestPermission();
+            }
+        }
+    }
+
+    function dismissSundayBanner() {
+        document.getElementById("sundayBanner").style.display = "none";
+        localStorage.setItem("pantrypal_sunday_dismissed_" + todayISO, "1");
+    }
+
+    // --- RECIPES & INVENTORY RENDER ---
     async function loadRecipes(expiringItems) {
         const section = document.getElementById("recipeSection");
         const grid = document.getElementById("recipeGrid");
@@ -379,14 +968,24 @@
         }
     }
 
-    function renderApp() {
-        const items = getItems();
+    function renderApp(searchFilter = "") {
+        const allItems = getItems();
+        const items = searchFilter
+            ? allItems.filter(i =>
+                i.name.toLowerCase().includes(searchFilter.toLowerCase()) ||
+                (i.category && i.category.toLowerCase().includes(searchFilter.toLowerCase()))
+              )
+            : allItems;
+
         const listDiv = document.getElementById("pantryList");
         document.getElementById("itemCount").textContent = items.length;
+        updateRestockBadge();
 
         if (!items.length) {
-            listDiv.innerHTML = `<div class="empty-state">Your kitchen list is empty!<br>Scan a barcode or add an item above to begin.</div>`;
-            document.getElementById("recipeSection").style.display = "none";
+            listDiv.innerHTML = searchFilter
+                ? `<div class="empty-state">No items matching "<strong>${searchFilter}</strong>" in your kitchen.</div>`
+                : `<div class="empty-state">Your kitchen list is empty!<br>Scan a barcode or add an item above to begin.</div>`;
+            if (!searchFilter) document.getElementById("recipeSection").style.display = "none";
             return;
         }
 
@@ -431,7 +1030,10 @@
         loadRecipes(expiringSoon);
     }
 
+    // Initial load
     renderApp();
+    renderRestockList();
+    triggerSundayAlert(false);
 </script>
 </body>
 </html>
