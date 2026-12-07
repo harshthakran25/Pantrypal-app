@@ -472,6 +472,11 @@
             gap: 10px;
         }
 
+        .item-row.low-highlight {
+            border-color: #F59E0B;
+            background-color: #FFFDF2;
+        }
+
         .item-info { flex: 1; min-width: 0; }
         .item-info h3 { font-size: 1.03rem; font-weight: 800; word-break: break-word; }
         .item-info p { font-size: 0.83rem; color: var(--text-muted); margin-top: 2px; }
@@ -511,7 +516,7 @@
             display: flex;
             flex-direction: column;
             align-items: flex-end;
-            gap: 6px;
+            gap: 7px;
         }
 
         .qty-stepper {
@@ -542,6 +547,29 @@
             font-weight: 800;
             font-size: 0.9rem;
             color: var(--text-dark);
+        }
+
+        .sub-actions-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-low-toggle {
+            background: #FEF3C7;
+            color: #92400E;
+            border: 1px solid #FCD34D;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-low-toggle.is-low {
+            background: #F59E0B;
+            color: white;
+            border-color: #D97706;
         }
 
         .btn-done-link {
@@ -801,7 +829,7 @@
     <div id="tab-restock" style="display:none;">
         <div class="card">
             <div class="card-title">
-                <span>🛒 Emptied / Restock List (<span id="restockCount">0</span>)</span>
+                <span>🛒 Running Low / Restock List (<span id="restockCount">0</span>)</span>
             </div>
 
             <div class="restock-toolbar">
@@ -810,7 +838,7 @@
             </div>
 
             <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.4;">
-                Items that reach <strong>0 quantity</strong> automatically appear here. Every <strong>Sunday</strong>, PantryPal reminds you to restock them.
+                Items marked <strong>⚠️ Low</strong> or reaching <strong>0 quantity</strong> appear here automatically. Every <strong>Sunday</strong>, PantryPal reminds you to restock them.
             </p>
 
             <!-- Quick manual add to restock list -->
@@ -902,7 +930,7 @@
         const urgentItems = items.filter(item => {
             const exp = new Date(item.expiryDate + "T00:00:00");
             const daysLeft = Math.round((exp - today) / (1000 * 60 * 60 * 24));
-            return daysLeft <= 0; // Expires today or already expired
+            return daysLeft <= 0;
         });
 
         if (!urgentItems.length) {
@@ -1184,12 +1212,13 @@
         }
     }
 
-    // --- STORAGE & QUANTITY MANAGEMENT ---
+    // --- STORAGE, QUANTITY & "RUNNING LOW" MANAGEMENT ---
     function getItems() {
         return JSON.parse(localStorage.getItem("pantrypal_items") || "[]").map(item => ({
             ...item,
             qty: typeof item.qty === "number" && item.qty > 0 ? item.qty : 1,
-            zone: item.zone || "Pantry"
+            zone: item.zone || "Pantry",
+            lowStock: Boolean(item.lowStock)
         }));
     }
 
@@ -1207,17 +1236,24 @@
         updateRestockBadge();
     }
 
-    function addToRestockList(name) {
+    function addToRestockList(name, reason = "Emptied") {
         const cleanName = name.trim();
         if (!cleanName) return;
         const list = getRestockItems();
-        const exists = list.some(i => i.name.toLowerCase() === cleanName.toLowerCase());
-        if (!exists) {
+        const existingIdx = list.findIndex(i => i.name.toLowerCase() === cleanName.toLowerCase());
+        const dateStr = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+
+        if (existingIdx === -1) {
             list.unshift({
                 id: Date.now(),
                 name: cleanName,
-                emptiedOn: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+                emptiedOn: dateStr,
+                reason
             });
+            saveRestockItems(list);
+        } else if (reason === "Emptied") {
+            list[existingIdx].reason = "Emptied";
+            list[existingIdx].emptiedOn = dateStr;
             saveRestockItems(list);
         }
     }
@@ -1240,9 +1276,10 @@
         }
 
         const items = getItems();
-        items.push({ id: Date.now(), name, category, expiryDate, qty, zone });
+        items.push({ id: Date.now(), name, category, expiryDate, qty, zone, lowStock: false });
         saveItems(items);
 
+        // Remove from restock list automatically if restocked
         const restock = getRestockItems().filter(r => r.name.toLowerCase() !== name.toLowerCase());
         saveRestockItems(restock);
 
@@ -1256,6 +1293,31 @@
         checkDailyExpiryAlert();
     }
 
+    function toggleRunningLow(id) {
+        const items = getItems();
+        const idx = items.findIndex(item => item.id === id);
+        if (idx === -1) return;
+
+        const target = items[idx];
+        target.lowStock = !target.lowStock;
+        saveItems(items);
+
+        if (target.lowStock) {
+            addToRestockList(target.name, "Running low");
+            showToast(`Marked '${target.name}' as Running Low & added to Restock List!`);
+        } else {
+            const updatedRestock = getRestockItems().filter(
+                r => !(r.name.toLowerCase() === target.name.toLowerCase() && r.reason === "Running low")
+            );
+            saveRestockItems(updatedRestock);
+            showToast(`Cleared Running Low flag for '${target.name}'.`);
+        }
+
+        const currentQuery = document.getElementById("searchInput").value.trim();
+        if (currentQuery) handleSearch();
+        else renderApp("");
+    }
+
     function changeItemQty(id, delta) {
         const items = getItems();
         const idx = items.findIndex(item => item.id === id);
@@ -1265,7 +1327,7 @@
         const newQty = (target.qty || 1) + delta;
 
         if (newQty <= 0) {
-            addToRestockList(target.name);
+            addToRestockList(target.name, "Emptied");
             items.splice(idx, 1);
             saveItems(items);
             showToast(`'${target.name}' reached 0 — moved to Restock List!`);
@@ -1284,7 +1346,7 @@
         const allItems = getItems();
         const target = allItems.find(item => item.id === id);
         if (target) {
-            addToRestockList(target.name);
+            addToRestockList(target.name, "Emptied");
         }
         const remaining = allItems.filter(item => item.id !== id);
         saveItems(remaining);
@@ -1319,7 +1381,9 @@
         statusBox.style.display = "block";
         if (matches.length > 0) {
             statusBox.className = "search-status found";
-            const summary = matches.map(m => `${m.qty}× ${m.name} (${m.zone}, Exp: ${m.expiryDate})`).join(" • ");
+            const summary = matches.map(m =>
+                `${m.qty}× ${m.name}${m.lowStock ? " [Running Low]" : ""} (${m.zone}, Exp: ${m.expiryDate})`
+            ).join(" • ");
             statusBox.innerHTML = `✅ Yes! In your kitchen: ${summary}`;
         } else {
             statusBox.className = "search-status missing";
@@ -1333,7 +1397,7 @@
     }
 
     function quickAddMissing(name) {
-        addToRestockList(name);
+        addToRestockList(name, "Needed");
         showToast(`Added '${name}' to your Restock List!`);
     }
 
@@ -1346,14 +1410,33 @@
     function addManualRestock(e) {
         e.preventDefault();
         const input = document.getElementById("manualRestockInput");
-        addToRestockList(input.value);
+        addToRestockList(input.value, "Added manually");
         input.value = "";
         renderRestockList();
     }
 
     function removeRestockItem(id) {
-        const updated = getRestockItems().filter(i => i.id !== id);
+        const list = getRestockItems();
+        const boughtItem = list.find(i => i.id === id);
+        const updated = list.filter(i => i.id !== id);
         saveRestockItems(updated);
+
+        // If item was still in kitchen marked Running Low, clear its lowStock badge
+        if (boughtItem) {
+            const kitchenItems = getItems();
+            let changed = false;
+            kitchenItems.forEach(k => {
+                if (k.name.toLowerCase() === boughtItem.name.toLowerCase() && k.lowStock) {
+                    k.lowStock = false;
+                    changed = true;
+                }
+            });
+            if (changed) {
+                saveItems(kitchenItems);
+                renderApp(document.getElementById("searchInput").value.trim());
+            }
+        }
+
         renderRestockList();
         showToast("Checked off your Restock List!");
     }
@@ -1365,7 +1448,10 @@
             return;
         }
 
-        const bullets = list.map((item, idx) => `${idx + 1}. ${item.name}`).join("\n");
+        const bullets = list.map((item, idx) => {
+            const note = item.reason === "Running low" ? " (Running low)" : "";
+            return `${idx + 1}. ${item.name}${note}`;
+        }).join("\n");
         const shareText = `🌻 PantryPal Grocery Restock List:\n\n${bullets}`;
 
         if (navigator.share) {
@@ -1481,7 +1567,7 @@
         const container = document.getElementById("restockList");
 
         if (!list.length) {
-            container.innerHTML = `<div class="empty-state">Your Restock List is empty!<br>When any item reaches <strong>0 quantity</strong>, it will appear here automatically.</div>`;
+            container.innerHTML = `<div class="empty-state">Your Restock List is empty!<br>Tap <strong>⚠️ Low</strong> on any half-empty dabba or reduce quantity to <strong>0</strong> to add it here.</div>`;
             return;
         }
 
@@ -1489,7 +1575,7 @@
             <div class="item-row">
                 <div class="item-info">
                     <h3>${item.name}</h3>
-                    <p>Emptied on: ${item.emptiedOn}</p>
+                    <p>${item.reason || "Emptied"} • ${item.emptiedOn}</p>
                 </div>
                 <button class="btn-bought" onclick="removeRestockItem(${item.id})">Bought ✓</button>
             </div>
@@ -1512,11 +1598,11 @@
         const text = document.getElementById("sundayBannerText");
 
         if (restockList.length === 0) {
-            text.textContent = "Happy Sunday! Your Restock List is currently empty—nothing ran out this week.";
+            text.textContent = "Happy Sunday! Your Restock List is currently empty—nothing is running low or empty.";
         } else {
             const previewNames = restockList.slice(0, 4).map(i => i.name).join(", ");
             const more = restockList.length > 4 ? ` +${restockList.length - 4} more` : "";
-            text.textContent = `Happy Sunday! You used up ${restockList.length} item${restockList.length > 1 ? "s" : ""}: ${previewNames}${more}.`;
+            text.textContent = `Happy Sunday! You have ${restockList.length} item${restockList.length > 1 ? "s" : ""} to restock: ${previewNames}${more}.`;
         }
 
         banner.style.display = "block";
@@ -1524,7 +1610,7 @@
         if ("Notification" in window) {
             if (Notification.permission === "granted" && restockList.length > 0) {
                 new Notification("PantryPal — Sunday Restock List", {
-                    body: `Time to restock ${restockList.length} used item(s): ${restockList.slice(0, 3).map(i => i.name).join(", ")}`
+                    body: `Time to restock ${restockList.length} item(s): ${restockList.slice(0, 3).map(i => i.name).join(", ")}`
                 });
             } else if (Notification.permission === "default") {
                 Notification.requestPermission();
@@ -1641,13 +1727,16 @@
                 badge = `${daysLeft} days left`;
             }
 
+            const lowBadge = item.lowStock ? `<span class="badge soon">⚠️ Running Low</span>` : "";
+
             return `
-                <div class="item-row">
+                <div class="item-row ${item.lowStock ? "low-highlight" : ""}">
                     <div class="item-info">
                         <h3>${item.name}</h3>
                         <p>Expires: ${item.expiryDate}</p>
                         <div class="meta-badges">
                             <span class="badge ${status}">${badge}</span>
+                            ${lowBadge}
                             <span class="zone-tag">${getZoneIcon(item.zone)} ${item.zone}</span>
                         </div>
                     </div>
@@ -1657,7 +1746,10 @@
                             <span class="qty-val">${item.qty}</span>
                             <button type="button" class="qty-mini-btn" onclick="changeItemQty(${item.id}, 1)" aria-label="Increase quantity">+</button>
                         </div>
-                        <button type="button" class="btn-done-link" onclick="markAllUsed(${item.id})">Used all</button>
+                        <div class="sub-actions-row">
+                            <button type="button" class="btn-low-toggle ${item.lowStock ? "is-low" : ""}" onclick="toggleRunningLow(${item.id})">${item.lowStock ? "⚠️ Low ✓" : "⚠️ Low"}</button>
+                            <button type="button" class="btn-done-link" onclick="markAllUsed(${item.id})">Used all</button>
+                        </div>
                     </div>
                 </div>`;
         }).join("");
