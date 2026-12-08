@@ -1,149 +1,144 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Privacy Policy — PantryPal</title>
-  <style>
-    :root {
-      --bg: #fdf8f3;
-      --card: #ffffff;
-      --text: #2d241e;
-      --muted: #6b5b4e;
-      --accent: #d96b27;
-      --border: #eadfd5;
-    }
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      padding: 24px 16px 48px;
-    }
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 32px 24px;
-      box-shadow: 0 4px 20px rgba(45, 36, 30, 0.05);
-    }
-    .badge {
-      display: inline-block;
-      background: #fff1e6;
-      color: var(--accent);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-    h1 {
-      font-size: 1.75rem;
-      margin-bottom: 6px;
-      color: var(--text);
-    }
-    .updated {
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    h2 {
-      font-size: 1.15rem;
-      margin-top: 24px;
-      margin-bottom: 8px;
-      color: var(--accent);
-    }
-    p {
-      margin-bottom: 12px;
-      font-size: 0.98rem;
-    }
-    ul {
-      margin: 8px 0 14px 20px;
-    }
-    li {
-      margin-bottom: 6px;
-      font-size: 0.98rem;
-    }
-    .contact-box {
-      margin-top: 24px;
-      padding: 16px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.95rem;
-    }
-    a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-    a:hover {
-      text-decoration: underline;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Policy — PantryPal</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #FFFDF7;
+            color: #3D2C2E;
+            line-height: 1.65;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+        header {
+            background: linear-gradient(135deg, #F4A261, #E06D3B);
+            color: #FFFFFF;
+            padding: 24px 22px;
+            border-radius: 20px;
+            margin-bottom: 26px;
+        }
+        header h1 {
+            margin: 0 0 6px;
+            font-size: 1.65rem;
+        }
+        header p {
+            margin: 0;
+            font-size: 0.92rem;
+            opacity: 0.95;
+        }
+        h2 {
+            color: #E06D3B;
+            font-size: 1.18rem;
+            margin-top: 26px;
+            margin-bottom: 8px;
+        }
+        p, li {
+            font-size: 0.96rem;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        .box {
+            background: #FFFFFF;
+            border: 1px solid #F7E8D8;
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-top: 14px;
+        }
+        a {
+            color: #E06D3B;
+            font-weight: 700;
+        }
+    </style>
 </head>
 <body>
-  <main class="container">
-    <span class="badge">PantryPal Mobile Application</span>
-    <h1>Privacy Policy</h1>
-    <p class="updated"><strong>Effective Date:</strong> December 7, 2026 &middot; <strong>Developer:</strong> Harsh Rajput</p>
 
-    <p>
-      PantryPal ("we," "our," or "us") is built to help you track pantry groceries, monitor expiration dates, and reduce household food waste. Your privacy is central to how PantryPal works: the app does not require account creation and does not collect, sell, or store your personal pantry inventory on external servers.
-    </p>
+<header>
+    <h1>🌻 PantryPal — Privacy Policy</h1>
+    <p>Effective Date: December 8, 2026 • Package: com.harshthakran.pantrypal</p>
+</header>
 
-    <h2>1. Information Stored on Your Device</h2>
-    <p>
-      All grocery items, quantities, expiration dates, and app preferences you enter in PantryPal are saved strictly locally on your Android device using on-device storage (<code>localStorage</code>).
-    </p>
+<p>
+    <strong>PantryPal</strong> ("we," "our," or "us") is developed by <strong>Harsh Thakran</strong> to help households track kitchen groceries, expiry dates, and restock lists. This Privacy Policy explains what information PantryPal collects, how it is stored and synced, and how you control your data.
+</p>
+
+<h2>1. Information We Collect &amp; How It Is Used</h2>
+<ul>
+    <li>
+        <strong>Google Account Information (Optional Sign-In):</strong> If you choose to sign in using Google (Gmail), we receive your Google account email address, display name, and authentication token via Google Firebase Authentication. This is used strictly to authenticate your account, back up your kitchen inventory to the cloud, and allow you to invite family members by their Gmail address to share a household list.
+    </li>
+    <li>
+        <strong>Kitchen Inventory &amp; Restock Data:</strong> Grocery item names, quantities, units, storage zones (Fridge, Freezer, Pantry), expiry dates, running-low flags, and restock items that you enter are stored locally on your device. If you sign in with Google, this data is also synced securely to <strong>Google Cloud Firestore</strong> so it stays backed up across devices and visible only to family members you explicitly invite.
+    </li>
+    <li>
+        <strong>Offline Single-Phone Mode:</strong> You may skip Google Sign-In and use PantryPal offline on a single device. In offline mode, your grocery items, restock list, and saved barcodes remain strictly on your device's local storage and are never uploaded to our cloud database.
+    </li>
+</ul>
+
+<h2>2. Device Permissions</h2>
+<ul>
+    <li>
+        <strong>Camera Permission (<code>android.permission.CAMERA</code>):</strong> Used exclusively when you tap <em>"Tap to Scan Barcode"</em> to read food product barcodes in real time. PantryPal does not record, store, or upload photos or videos from your camera.
+    </li>
+    <li>
+        <strong>Notifications Permission (Optional):</strong> Used locally on your device to remind you of items expiring today or your Sunday restock list.
+    </li>
+</ul>
+
+<h2>3. Third-Party Services &amp; APIs</h2>
+<p>PantryPal uses trusted third-party services only to deliver core app functionality:</p>
+<ul>
+    <li>
+        <strong>Google Firebase (Authentication &amp; Cloud Firestore):</strong> Provides secure Google Sign-In and encrypted real-time cloud synchronization for signed-in users and their invited family members. See <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy Policy</a>.
+    </li>
+    <li>
+        <strong>Open Food Facts API:</strong> When you scan a product barcode, only the numeric barcode string is sent to Open Food Facts to look up the product's public name and category. No personal account information is sent.
+    </li>
+    <li>
+        <strong>TheMealDB API:</strong> When items are close to expiring, generic ingredient keywords (such as <em>"tomatoes"</em> or <em>"milk"</em>) are sent to fetch public recipe ideas.
+    </li>
+</ul>
+
+<h2>4. Data Sharing &amp; Security</h2>
+<div class="box">
     <ul>
-      <li>We do not have access to your pantry lists or household inventory.</li>
-      <li>Uninstalling the app or clearing app data in your device settings permanently removes your locally stored items.</li>
+        <li><strong>No Selling or Advertising:</strong> We do <strong>not</strong> sell, rent, or trade your personal information, email address, or grocery lists to advertisers or data brokers. PantryPal contains no third-party ad networks.</li>
+        <li><strong>Family Access Control:</strong> Shared kitchen data in Firebase Firestore is protected by server-side security rules so only your Gmail address and the exact family Gmail addresses you invite can view or edit your kitchen.</li>
+        <li><strong>Encryption in Transit:</strong> All communication with Google Firebase, Open Food Facts, and TheMealDB uses HTTPS/TLS encryption.</li>
     </ul>
+</div>
 
-    <h2>2. Camera Permission &amp; Barcode Scanning</h2>
-    <p>
-      PantryPal requests access to your device's camera (<code>android.permission.CAMERA</code>) solely when you choose to scan a product barcode to add an item faster.
-    </p>
-    <ul>
-      <li>Camera frames are processed in real time on your device only to detect barcode numbers.</li>
-      <li>PantryPal never records, saves, or uploads photos or video from your camera.</li>
-    </ul>
+<h2>5. Your Choices, Exports &amp; Data Deletion</h2>
+<ul>
+    <li><strong>Export &amp; Restore Backups:</strong> You can export an offline <code>.json</code> copy of your kitchen and restock data at any time from the <em>Family &amp; Backup</em> tab.</li>
+    <li><strong>Remove Family Members or Sign Out:</strong> Kitchen owners can remove invited family members from their shared kitchen at any time, and any user can sign out from the <em>Family &amp; Backup</em> tab.</li>
+    <li><strong>Delete Local Data:</strong> You can clear all local data anytime by clearing app storage in your Android device settings or uninstalling the app.</li>
+    <li><strong>Request Cloud Account &amp; Data Deletion:</strong> To permanently delete your Firebase account record and cloud-synced kitchen data, contact us at the email below and we will delete all associated records within 7 days.</li>
+</ul>
 
-    <h2>3. External Product &amp; Recipe Lookups</h2>
-    <p>
-      When you scan a barcode or look up recipe ideas for expiring ingredients, PantryPal may query public product databases (such as Open Food Facts) or display web content over HTTPS. Only the scanned barcode number or ingredient search term is transmitted to retrieve product names or recipe suggestions—no personal identifiers or device contacts are shared.
-    </p>
+<h2>6. Children's Privacy</h2>
+<p>
+    PantryPal is a general household utility app and is not directed to children under the age of 13. We do not knowingly collect personal data from children under 13.
+</p>
 
-    <h2>4. Third-Party Services &amp; Advertising</h2>
-    <p>
-      PantryPal does not display third-party advertisements and does not use third-party behavioral tracking or analytics SDKs to profile users.
-    </p>
+<h2>7. Changes to This Policy</h2>
+<p>
+    We may update this Privacy Policy as new features are added to PantryPal. Any updates will be posted at this URL with an updated effective date.
+</p>
 
-    <h2>5. Children's Privacy</h2>
-    <p>
-      PantryPal is a general household utility intended for users aged 13 and older. We do not knowingly collect personal information from children under 13.
-    </p>
+<h2>8. Contact Us</h2>
+<p>
+    If you have questions about this Privacy Policy or wish to request deletion of your cloud data, please contact:<br>
+    <strong>Developer:</strong> Harsh Thakran<br>
+    <strong>Email:</strong> <a href="mailto:harshthakran25@gmail.com">harshthakran25@gmail.com</a>
+</p>
 
-    <h2>6. Changes to This Policy</h2>
-    <p>
-      We may update this Privacy Policy from time to time to reflect app improvements or legal requirements. Any updates will be posted directly on this page with an updated effective date.
-    </p>
-
-    <div class="contact-box">
-      <strong>Contact Us</strong><br />
-      If you have any questions about this Privacy Policy or PantryPal's data practices, please contact:<br />
-      <strong>Developer:</strong> Harsh Thakran<br />
-      <strong>Email:</strong> <a href="mailto:harsh.rj.025@gmail.com">harsh.rj.025@gmail.com</a>
-    </div>
-  </main>
 </body>
 </html>
