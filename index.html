@@ -7,6 +7,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
     <!-- Built-in Mobile Barcode Scanner Library -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <!-- Firebase Compat SDKs (Auth + Firestore Live Sync) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <style>
         :root {
             --bg-cream: #FFFDF7;
@@ -51,7 +55,89 @@
         header h1 { font-size: 1.75rem; font-weight: 800; }
         header p { font-size: 0.95rem; opacity: 0.95; margin-top: 4px; }
 
+        .sync-status-pill {
+            display: inline-block;
+            margin-top: 10px;
+            background: rgba(255, 255, 255, 0.22);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+
         .container { max-width: 520px; margin: 0 auto; padding: 18px; }
+
+        /* Login Gate Screen */
+        .login-screen {
+            max-width: 440px;
+            margin: 28px auto;
+            padding: 0 18px;
+        }
+
+        .login-card {
+            background: var(--card-warm);
+            border-radius: 26px;
+            padding: 28px 22px;
+            text-align: center;
+            box-shadow: 0 10px 28px rgba(61, 44, 46, 0.08);
+            border: 1px solid #F7E8D8;
+        }
+
+        .login-card h2 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--terracotta);
+            margin-bottom: 8px;
+        }
+
+        .login-card p {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .feature-bullets {
+            text-align: left;
+            background: #FFFBF5;
+            border: 1px solid #F7E8D8;
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 22px;
+            font-size: 0.88rem;
+            line-height: 1.65;
+        }
+
+        .btn-google {
+            width: 100%;
+            background: #FFFFFF;
+            color: #3D2C2E;
+            border: 2px solid #EBD6C3;
+            padding: 15px 16px;
+            border-radius: 16px;
+            font-size: 1.02rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(61, 44, 46, 0.06);
+        }
+
+        .btn-google:active { background: var(--apricot-soft); }
+
+        .btn-offline-skip {
+            margin-top: 14px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 800;
+            text-decoration: underline;
+            cursor: pointer;
+        }
 
         .toast {
             display: none;
@@ -330,7 +416,7 @@
         .form-group { margin-bottom: 14px; }
         label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; }
 
-        input[type="text"], input[type="date"], input[type="number"], select {
+        input[type="text"], input[type="email"], input[type="date"], input[type="number"], select {
             width: 100%;
             padding: 13px 14px;
             border: 2px solid #F2DFCE;
@@ -617,6 +703,34 @@
             flex-wrap: wrap;
         }
 
+        /* Family Members & Account UI */
+        .member-chip-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .member-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #FFFBF5;
+            border: 1px solid #F7E8D8;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .kitchen-switcher {
+            margin-top: 12px;
+            padding: 12px;
+            background: var(--apricot-soft);
+            border-radius: 14px;
+            font-size: 0.85rem;
+        }
+
         .backup-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -661,7 +775,7 @@
             border-top: 1px solid #F2DFCE;
             display: flex;
             justify-content: space-around;
-            padding: 10px 8px 14px;
+            padding: 10px 6px 14px;
             box-shadow: 0 -4px 16px rgba(61, 44, 46, 0.06);
             z-index: 100;
         }
@@ -675,10 +789,10 @@
             gap: 3px;
             color: var(--text-muted);
             font-weight: 800;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             cursor: pointer;
             position: relative;
-            padding: 4px 16px;
+            padding: 4px 12px;
             border-radius: 14px;
         }
 
@@ -692,7 +806,7 @@
         .nav-pill {
             position: absolute;
             top: 2px;
-            right: 8px;
+            right: 4px;
             background: var(--terracotta);
             color: white;
             font-size: 0.7rem;
@@ -707,9 +821,35 @@
 <header>
     <h1>🌻 PantryPal</h1>
     <p>Keep your kitchen fresh & waste-free</p>
+    <div id="syncStatusPill" class="sync-status-pill" style="display:none;">📴 Single-Phone Mode</div>
 </header>
 
-<div class="container">
+<!-- SCREEN 0: GOOGLE SIGN-IN GATE -->
+<div id="loginScreen" class="login-screen" style="display:none;">
+    <div class="login-card">
+        <h2>Welcome to Your Family Kitchen</h2>
+        <p>Sign in with Gmail to back up your pantry automatically and sync live with family members.</p>
+        <div class="feature-bullets">
+            <div>☁️ <strong>Automatic Google Cloud Backup:</strong> Never lose items when switching phones.</div>
+            <div>👨‍👩‍👧‍👦 <strong>Live Family Sync:</strong> Invite family members by Gmail so everyone sees updates in real time.</div>
+            <div>💾 <strong>On-Demand JSON Export:</strong> Download an offline copy anytime.</div>
+        </div>
+        <button type="button" class="btn-google" id="googleSignInBtn" onclick="handleGoogleSignIn()">
+            <svg width="20" height="20" viewBox="0 0 48 48">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            <span>Continue with Google (Gmail)</span>
+        </button>
+        <div id="loginErrorMsg" style="display:none; color:var(--coral-urgent); font-size:0.84rem; font-weight:700; margin-top:12px;"></div>
+        <button type="button" class="btn-offline-skip" onclick="continueOfflineOnly()">Continue without login (this phone only)</button>
+    </div>
+</div>
+
+<!-- MAIN APP CONTAINER (Shown after login or offline skip) -->
+<div id="mainAppContainer" class="container" style="display:none;">
     <div id="toast" class="toast"></div>
 
     <!-- Daily Expiring-Today / Urgent Alert Banner -->
@@ -768,7 +908,7 @@
 
             <div class="divider">— OR ENTER DETAILS BELOW —</div>
 
-            <!-- Active Scanned Barcode Indicator (Auto-saves to offline memory on save) -->
+            <!-- Active Scanned Barcode Indicator -->
             <div id="scannedBarcodeBadge" class="barcode-badge">
                 <span id="scannedBarcodeText">Barcode: —</span>
                 <button type="button" class="btn-done-link" onclick="clearPendingBarcode()">Clear</button>
@@ -855,7 +995,7 @@
         </div>
     </div>
 
-    <!-- TAB 2: USED / EMPTIED RESTOCK LIST & BACKUP -->
+    <!-- TAB 2: USED / EMPTIED RESTOCK LIST -->
     <div id="tab-restock" style="display:none;">
         <div class="card">
             <div class="card-title">
@@ -871,7 +1011,6 @@
                 Items marked <strong>⚠️ Low</strong> or reaching <strong>0 quantity</strong> appear here automatically. Every <strong>Sunday</strong>, PantryPal reminds you to restock them.
             </p>
 
-            <!-- Quick manual add to restock list -->
             <form onsubmit="addManualRestock(event)" style="display:flex; gap:8px; margin-bottom:16px;">
                 <input type="text" id="manualRestockInput" placeholder="Add item to buy (e.g., 5 kg Atta)..." required style="padding:12px;">
                 <button type="submit" class="btn-small-primary" style="white-space:nowrap;">+ Add</button>
@@ -879,12 +1018,57 @@
 
             <div id="restockList"></div>
         </div>
+    </div>
 
-        <!-- Backup & Restore Data Card -->
+    <!-- TAB 3: FAMILY SYNC & CLOUD BACKUP -->
+    <div id="tab-family" style="display:none;">
+        <!-- Signed-In Account & Live Family Sync Card -->
+        <div class="card" id="familySyncCard">
+            <div class="card-title">👨‍👩‍👧‍👦 Family Live Sync</div>
+
+            <!-- Shown when user skipped login -->
+            <div id="offlineAccountBox" style="display:none;">
+                <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.45; margin-bottom: 12px;">
+                    You are currently in <strong>Single-Phone Mode</strong>. Sign in with your Gmail account to back up automatically to Google Cloud and invite family members to share this kitchen live.
+                </p>
+                <button type="button" class="btn-google" onclick="handleGoogleSignIn()">
+                    <span>Sign In with Google (Gmail)</span>
+                </button>
+            </div>
+
+            <!-- Shown when signed in with Gmail -->
+            <div id="signedInAccountBox" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+                    <div>
+                        <div style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">Signed in as</div>
+                        <div id="currentUserEmail" style="font-size:0.95rem; font-weight:800; color:var(--sage-fresh);">—</div>
+                    </div>
+                    <button type="button" class="btn-small-ghost" onclick="handleSignOut()">Sign Out</button>
+                </div>
+
+                <!-- Switch Kitchen if invited to multiple households -->
+                <div id="kitchenSwitcherBox" class="kitchen-switcher" style="display:none;">
+                    <label for="kitchenSelect" style="font-size:0.82rem; margin-bottom:4px;">Active Shared Kitchen:</label>
+                    <select id="kitchenSelect" onchange="switchActiveKitchen(this.value)" style="padding:9px; font-size:0.9rem;"></select>
+                </div>
+
+                <div style="margin-top:14px;">
+                    <label for="inviteEmailInput">Invite Family Member (Enter their Gmail)</label>
+                    <form onsubmit="inviteFamilyMember(event)" style="display:flex; gap:8px;">
+                        <input type="email" id="inviteEmailInput" placeholder="familymember@gmail.com" required style="padding:11px;">
+                        <button type="submit" class="btn-small-primary" style="white-space:nowrap;">+ Invite</button>
+                    </form>
+                </div>
+
+                <div class="member-chip-list" id="familyMembersList"></div>
+            </div>
+        </div>
+
+        <!-- On-Demand JSON Backup & Restore Data Card -->
         <div class="card">
             <div class="card-title">💾 Backup & Restore Kitchen Data</div>
             <p style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
-                Your groceries, restock items, and saved barcodes are stored privately on this phone. Save a JSON backup before switching phones or clearing app data.
+                When signed in with Gmail, your pantry syncs automatically to Google Cloud. You can also download or restore an offline <strong>.json</strong> backup file anytime.
             </p>
             <div class="backup-grid">
                 <button type="button" class="btn-backup" onclick="exportBackupJSON()">⬇️ Export Backup (.json)</button>
@@ -896,7 +1080,7 @@
 </div>
 
 <!-- Bottom Navigation Bar -->
-<nav class="bottom-nav">
+<nav class="bottom-nav" id="bottomNavBar" style="display:none;">
     <button type="button" class="nav-tab active" id="nav-kitchen" onclick="switchTab('kitchen')">
         <span class="nav-icon">🧺</span>
         <span>Kitchen</span>
@@ -906,9 +1090,40 @@
         <span>Restock List</span>
         <span class="nav-pill" id="navRestockBadge" style="display:none;">0</span>
     </button>
+    <button type="button" class="nav-tab" id="nav-family" onclick="switchTab('family')">
+        <span class="nav-icon">👨‍👩‍👧‍👦</span>
+        <span>Family & Backup</span>
+    </button>
 </nav>
 
 <script>
+    // =========================================================================
+    // FIREBASE WEB APP CONFIG (pantrypal-cfb9a)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyCsDVG0V7chSYnjhJaKJI1E0G8WBT9UU0k",
+        authDomain: "pantrypal-cfb9a.firebaseapp.com",
+        projectId: "pantrypal-cfb9a",
+        storageBucket: "pantrypal-cfb9a.firebasestorage.app",
+        messagingSenderId: "1002191035345",
+        appId: "1:1002191035345:web:09d377e684917971e41ef0"
+    };
+
+    const isFirebaseConfigured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("PASTE_");
+    let fbAuth = null;
+    let fbDb = null;
+    let currentUser = null;
+    let activeKitchenId = null;
+    let activeKitchenData = null;
+    let unsubscribeKitchen = null;
+    let availableKitchens = [];
+
+    if (isFirebaseConfigured && window.firebase) {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+    }
+
     let html5QrCode = null;
     let isScanning = false;
     let allVideoDevices = [];
@@ -1027,9 +1242,273 @@
     function switchTab(tabName) {
         document.getElementById("tab-kitchen").style.display = tabName === "kitchen" ? "block" : "none";
         document.getElementById("tab-restock").style.display = tabName === "restock" ? "block" : "none";
+        document.getElementById("tab-family").style.display = tabName === "family" ? "block" : "none";
         document.getElementById("nav-kitchen").classList.toggle("active", tabName === "kitchen");
         document.getElementById("nav-restock").classList.toggle("active", tabName === "restock");
+        document.getElementById("nav-family").classList.toggle("active", tabName === "family");
         if (tabName === "restock") renderRestockList();
+        if (tabName === "family") renderFamilyTab();
+    }
+
+    // =========================================================================
+    // NATIVE CAPACITOR GOOGLE SIGN-IN + WEB FALLBACK + FIRESTORE LIVE SYNC
+    // =========================================================================
+    function showLoginScreen() {
+        document.getElementById("loginScreen").style.display = "block";
+        document.getElementById("mainAppContainer").style.display = "none";
+        document.getElementById("bottomNavBar").style.display = "none";
+        document.getElementById("syncStatusPill").style.display = "none";
+    }
+
+    function showMainDashboard(isCloudSynced) {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("mainAppContainer").style.display = "block";
+        document.getElementById("bottomNavBar").style.display = "flex";
+
+        const pill = document.getElementById("syncStatusPill");
+        pill.style.display = "inline-block";
+        if (isCloudSynced && currentUser) {
+            pill.textContent = `☁️ Synced • ${currentUser.email}`;
+            document.getElementById("offlineAccountBox").style.display = "none";
+            document.getElementById("signedInAccountBox").style.display = "block";
+            document.getElementById("currentUserEmail").textContent = currentUser.email;
+        } else {
+            pill.textContent = "📴 Single-Phone Mode";
+            document.getElementById("offlineAccountBox").style.display = "block";
+            document.getElementById("signedInAccountBox").style.display = "none";
+        }
+
+        renderApp();
+        renderRestockList();
+        renderFamilyTab();
+        checkDailyExpiryAlert();
+        triggerSundayAlert(false);
+    }
+
+    function continueOfflineOnly() {
+        localStorage.setItem("pantrypal_skip_login", "1");
+        showMainDashboard(false);
+    }
+
+    async function handleGoogleSignIn() {
+        const errBox = document.getElementById("loginErrorMsg");
+        errBox.style.display = "none";
+
+        if (!isFirebaseConfigured || !fbAuth) {
+            errBox.textContent = "Firebase config not available — tap 'Continue without login' below.";
+            errBox.style.display = "block";
+            return;
+        }
+
+        const btn = document.getElementById("googleSignInBtn");
+        btn.disabled = true;
+        btn.style.opacity = "0.7";
+
+        try {
+            // Path A: Native Capacitor Android Google Sign-In Bridge (@capacitor-firebase/authentication)
+            const capPlugin = window.Capacitor &&
+                window.Capacitor.Plugins &&
+                window.Capacitor.Plugins.FirebaseAuthentication;
+
+            if (capPlugin && typeof capPlugin.signInWithGoogle === "function") {
+                const result = await capPlugin.signInWithGoogle();
+                const idToken = result && result.credential && result.credential.idToken;
+                if (!idToken) {
+                    throw new Error("Native Google Sign-In did not return an ID token. Check SHA-1 keys in Firebase.");
+                }
+                const credential = firebase.auth.GoogleAuthProvider.credential(idToken);
+                await fbAuth.signInWithCredential(credential);
+            } else {
+                // Path B: Desktop/Mobile Browser Popup Fallback
+                const provider = new firebase.auth.GoogleAuthProvider();
+                await fbAuth.signInWithPopup(provider);
+            }
+
+            localStorage.removeItem("pantrypal_skip_login");
+        } catch (err) {
+            errBox.textContent = err && err.message ? err.message : "Google Sign-In failed. Check internet & Firebase SHA-1 setup.";
+            errBox.style.display = "block";
+        } finally {
+            btn.disabled = false;
+            btn.style.opacity = "1";
+        }
+    }
+
+    async function handleSignOut() {
+        if (unsubscribeKitchen) {
+            unsubscribeKitchen();
+            unsubscribeKitchen = null;
+        }
+        try {
+            const capPlugin = window.Capacitor &&
+                window.Capacitor.Plugins &&
+                window.Capacitor.Plugins.FirebaseAuthentication;
+            if (capPlugin && typeof capPlugin.signOut === "function") {
+                await capPlugin.signOut();
+            }
+            if (fbAuth) await fbAuth.signOut();
+        } catch (e) {}
+
+        currentUser = null;
+        activeKitchenId = null;
+        activeKitchenData = null;
+        localStorage.removeItem("pantrypal_skip_login");
+        showLoginScreen();
+    }
+
+    async function initUserKitchenSync(user) {
+        currentUser = user;
+        const emailLower = user.email.toLowerCase().trim();
+
+        try {
+            const snap = await fbDb.collection("kitchens")
+                .where("allowedEmails", "array-contains", emailLower)
+                .get();
+
+            availableKitchens = [];
+            snap.forEach(doc => {
+                availableKitchens.push({ id: doc.id, ...doc.data() });
+            });
+
+            if (availableKitchens.length === 0) {
+                const newKitchenRef = fbDb.collection("kitchens").doc();
+                const initialItems = getLocalItemsRaw();
+                const initialRestock = getLocalRestockRaw();
+                const newKitchen = {
+                    ownerEmail: emailLower,
+                    kitchenName: `${user.displayName || emailLower.split("@")[0]}'s Kitchen`,
+                    allowedEmails: [emailLower],
+                    items: initialItems,
+                    restockList: initialRestock,
+                    updatedAt: new Date().toISOString()
+                };
+                await newKitchenRef.set(newKitchen);
+                availableKitchens.push({ id: newKitchenRef.id, ...newKitchen });
+            }
+
+            const savedKitchenId = localStorage.getItem("pantrypal_active_kitchen_" + emailLower);
+            const matched = availableKitchens.find(k => k.id === savedKitchenId);
+            const sharedInvite = availableKitchens.find(k => k.ownerEmail !== emailLower);
+            const chosen = matched || sharedInvite || availableKitchens[0];
+
+            subscribeToKitchen(chosen.id);
+            showMainDashboard(true);
+        } catch (e) {
+            showToast("Cloud sync warning: " + (e.message || "using offline cache."));
+            showMainDashboard(false);
+        }
+    }
+
+    function subscribeToKitchen(kitchenId) {
+        if (unsubscribeKitchen) {
+            unsubscribeKitchen();
+        }
+        activeKitchenId = kitchenId;
+        if (currentUser) {
+            localStorage.setItem("pantrypal_active_kitchen_" + currentUser.email.toLowerCase(), kitchenId);
+        }
+
+        unsubscribeKitchen = fbDb.collection("kitchens").doc(kitchenId).onSnapshot(doc => {
+            if (!doc.exists) return;
+            activeKitchenData = { id: doc.id, ...doc.data() };
+
+            const items = Array.isArray(activeKitchenData.items) ? activeKitchenData.items : [];
+            const restock = Array.isArray(activeKitchenData.restockList) ? activeKitchenData.restockList : [];
+            localStorage.setItem("pantrypal_items", JSON.stringify(items));
+            localStorage.setItem("pantrypal_restock_list", JSON.stringify(restock));
+
+            const currentQuery = document.getElementById("searchInput").value.trim();
+            if (currentQuery) handleSearch();
+            else renderApp("");
+            renderRestockList();
+            renderFamilyTab();
+            checkDailyExpiryAlert();
+        });
+    }
+
+    function switchActiveKitchen(newKitchenId) {
+        if (!newKitchenId || newKitchenId === activeKitchenId) return;
+        subscribeToKitchen(newKitchenId);
+        showToast("Switched active shared kitchen!");
+    }
+
+    async function inviteFamilyMember(e) {
+        e.preventDefault();
+        if (!fbDb || !activeKitchenId || !activeKitchenData) {
+            showToast("Sign in with Google first to invite family members.");
+            return;
+        }
+
+        const input = document.getElementById("inviteEmailInput");
+        const inviteEmail = input.value.toLowerCase().trim();
+        if (!inviteEmail || !inviteEmail.includes("@")) return;
+
+        const existing = activeKitchenData.allowedEmails || [];
+        if (existing.includes(inviteEmail)) {
+            showToast(`${inviteEmail} is already in your family kitchen!`);
+            input.value = "";
+            return;
+        }
+
+        try {
+            await fbDb.collection("kitchens").doc(activeKitchenId).update({
+                allowedEmails: firebase.firestore.FieldValue.arrayUnion(inviteEmail),
+                updatedAt: new Date().toISOString()
+            });
+            input.value = "";
+            showToast(`Invited ${inviteEmail}! When they sign into PantryPal with Gmail, this kitchen will sync live.`);
+        } catch (err) {
+            showToast("Could not invite member: " + (err.message || "check permissions."));
+        }
+    }
+
+    async function removeFamilyMember(emailToRemove) {
+        if (!fbDb || !activeKitchenId || !activeKitchenData) return;
+        if (emailToRemove === activeKitchenData.ownerEmail) {
+            showToast("The kitchen owner cannot be removed.");
+            return;
+        }
+        try {
+            await fbDb.collection("kitchens").doc(activeKitchenId).update({
+                allowedEmails: firebase.firestore.FieldValue.arrayRemove(emailToRemove),
+                updatedAt: new Date().toISOString()
+            });
+            showToast(`Removed ${emailToRemove} from shared kitchen.`);
+        } catch (err) {
+            showToast("Could not remove member: " + err.message);
+        }
+    }
+
+    function renderFamilyTab() {
+        if (!currentUser || !activeKitchenData) return;
+
+        const switcherBox = document.getElementById("kitchenSwitcherBox");
+        const selectEl = document.getElementById("kitchenSelect");
+        if (availableKitchens.length > 1) {
+            switcherBox.style.display = "block";
+            selectEl.innerHTML = availableKitchens.map(k =>
+                `<option value="${k.id}" ${k.id === activeKitchenId ? "selected" : ""}>${k.kitchenName || k.ownerEmail}</option>`
+            ).join("");
+        } else {
+            switcherBox.style.display = "none";
+        }
+
+        const members = activeKitchenData.allowedEmails || [];
+        const isOwner = currentUser.email.toLowerCase() === (activeKitchenData.ownerEmail || "").toLowerCase();
+        const listEl = document.getElementById("familyMembersList");
+
+        listEl.innerHTML = members.map(email => {
+            const roleTag = email === activeKitchenData.ownerEmail ? "Owner" : "Family";
+            const removeBtn = (isOwner && email !== activeKitchenData.ownerEmail)
+                ? `<button type="button" class="btn-done-link" onclick="removeFamilyMember('${email}')">Remove</button>`
+                : "";
+            return `
+                <div class="member-row">
+                    <span>👤 ${email} <span class="zone-tag">${roleTag}</span></span>
+                    ${removeBtn}
+                </div>
+            `;
+        }).join("");
     }
 
     // --- QUANTITY & UNIT FORMATTING HELPERS ---
@@ -1179,7 +1658,7 @@
         return "🧺";
     }
 
-    // --- CAMERA & BARCODE SCANNER (Multi-Lens Switcher + Zoom) ---
+    // --- CAMERA & BARCODE SCANNER ---
     async function refreshCameraDevices() {
         try {
             const devices = await navigator.mediaDevices.enumerateDevices();
@@ -1328,7 +1807,7 @@
         await applyZoomAndFocus(z);
     }
 
-    // --- BARCODE LOOKUP (Local Cache First -> Open Food Facts Fallback) ---
+    // --- BARCODE LOOKUP ---
     async function lookupProductByBarcode(barcode) {
         const cleanCode = String(barcode).trim();
         const cache = getBarcodeCache();
@@ -1369,8 +1848,8 @@
         }
     }
 
-    // --- STORAGE, QUANTITY & "RUNNING LOW" MANAGEMENT ---
-    function getItems() {
+    // --- STORAGE LAYER (Local Cache + Firestore Cloud Sync) ---
+    function getLocalItemsRaw() {
         return JSON.parse(localStorage.getItem("pantrypal_items") || "[]").map(item => ({
             ...item,
             qty: typeof item.qty === "number" && item.qty > 0 ? item.qty : 1,
@@ -1380,24 +1859,64 @@
         }));
     }
 
+    function getLocalRestockRaw() {
+        return JSON.parse(localStorage.getItem("pantrypal_restock_list") || "[]");
+    }
+
+    function getItems() {
+        if (activeKitchenData && Array.isArray(activeKitchenData.items)) {
+            return activeKitchenData.items.map(item => ({
+                ...item,
+                qty: typeof item.qty === "number" && item.qty > 0 ? item.qty : 1,
+                unit: item.unit || "pcs",
+                zone: item.zone || "Pantry",
+                lowStock: Boolean(item.lowStock)
+            }));
+        }
+        return getLocalItemsRaw();
+    }
+
     function saveItems(items) {
         items.sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
         localStorage.setItem("pantrypal_items", JSON.stringify(items));
+
+        if (activeKitchenData) {
+            activeKitchenData.items = items;
+        }
+        if (fbDb && activeKitchenId && currentUser) {
+            fbDb.collection("kitchens").doc(activeKitchenId).update({
+                items,
+                updatedAt: new Date().toISOString()
+            }).catch(() => {});
+        }
     }
 
     function getRestockItems() {
-        return JSON.parse(localStorage.getItem("pantrypal_restock_list") || "[]");
+        if (activeKitchenData && Array.isArray(activeKitchenData.restockList)) {
+            return activeKitchenData.restockList;
+        }
+        return getLocalRestockRaw();
     }
 
     function saveRestockItems(list) {
         localStorage.setItem("pantrypal_restock_list", JSON.stringify(list));
         updateRestockBadge();
+
+        if (activeKitchenData) {
+            activeKitchenData.restockList = list;
+        }
+        if (fbDb && activeKitchenId && currentUser) {
+            fbDb.collection("kitchens").doc(activeKitchenId).update({
+                restockList: list,
+                updatedAt: new Date().toISOString()
+            }).catch(() => {});
+        }
     }
 
     function addToRestockList(name, reason = "Emptied", packNote = "") {
         const cleanName = name.trim();
         if (!cleanName) return;
-        const list = getRestockItems();
+        const list = [...getRestockItems()];
         const existingIdx = list.findIndex(i => i.name.toLowerCase() === cleanName.toLowerCase());
         const dateStr = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
@@ -1436,11 +1955,10 @@
             clearPendingBarcode();
         }
 
-        const items = getItems();
+        const items = [...getItems()];
         items.push({ id: Date.now(), name, category, expiryDate, qty, unit, zone, lowStock: false });
         saveItems(items);
 
-        // Remove from restock list automatically if restocked
         const restock = getRestockItems().filter(r => r.name.toLowerCase() !== name.toLowerCase());
         saveRestockItems(restock);
 
@@ -1456,12 +1974,13 @@
     }
 
     function toggleRunningLow(id) {
-        const items = getItems();
+        const items = [...getItems()];
         const idx = items.findIndex(item => item.id === id);
         if (idx === -1) return;
 
-        const target = items[idx];
+        const target = { ...items[idx] };
         target.lowStock = !target.lowStock;
+        items[idx] = target;
         saveItems(items);
 
         const packNote = target.unit !== "pcs" ? `${target.qty} ${target.unit}` : "";
@@ -1483,11 +2002,11 @@
     }
 
     function changeItemQty(id, direction) {
-        const items = getItems();
+        const items = [...getItems()];
         const idx = items.findIndex(item => item.id === id);
         if (idx === -1) return;
 
-        const target = items[idx];
+        const target = { ...items[idx] };
         const step = getStepForUnit(target.unit);
         const newQty = roundQty((target.qty || 1) + direction * step);
         const packNote = target.unit !== "pcs" ? `${target.qty} ${target.unit}` : "";
@@ -1499,6 +2018,7 @@
             showToast(`'${target.name}' reached 0 — moved to Restock List!`);
         } else {
             target.qty = newQty;
+            items[idx] = target;
             saveItems(items);
         }
 
@@ -1525,7 +2045,7 @@
         checkDailyExpiryAlert();
     }
 
-    // --- BILINGUAL / HINGLISH SEARCH ("Do I have it or not?") ---
+    // --- BILINGUAL / HINGLISH SEARCH ---
     function handleSearch() {
         const query = document.getElementById("searchInput").value.trim();
         const clearBtn = document.getElementById("clearSearchBtn");
@@ -1592,7 +2112,7 @@
         saveRestockItems(updated);
 
         if (boughtItem) {
-            const kitchenItems = getItems();
+            const kitchenItems = [...getItems()];
             let changed = false;
             kitchenItems.forEach(k => {
                 if (k.name.toLowerCase() === boughtItem.name.toLowerCase() && k.lowStock) {
@@ -1648,12 +2168,13 @@
         }
     }
 
-    // --- JSON BACKUP & RESTORE ---
+    // --- ON-DEMAND JSON BACKUP & RESTORE ---
     function exportBackupJSON() {
         const payload = {
             app: "PantryPal",
-            version: 1,
+            version: 2,
             exportedAt: new Date().toISOString(),
+            accountEmail: currentUser ? currentUser.email : "offline",
             items: getItems(),
             restockList: getRestockItems(),
             barcodeCache: getBarcodeCache()
@@ -1924,11 +2445,24 @@
         loadRecipes(expiringSoon);
     }
 
-    // Initial load
-    renderApp();
-    renderRestockList();
-    checkDailyExpiryAlert();
-    triggerSundayAlert(false);
+    // --- BOOTSTRAP AUTH STATE ON LAUNCH ---
+    if (fbAuth) {
+        fbAuth.onAuthStateChanged(user => {
+            if (user && user.email) {
+                initUserKitchenSync(user);
+            } else if (localStorage.getItem("pantrypal_skip_login") === "1") {
+                showMainDashboard(false);
+            } else {
+                showLoginScreen();
+            }
+        });
+    } else {
+        if (localStorage.getItem("pantrypal_skip_login") === "1") {
+            showMainDashboard(false);
+        } else {
+            showLoginScreen();
+        }
+    }
 </script>
 </body>
 </html>
